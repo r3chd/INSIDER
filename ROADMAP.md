@@ -114,13 +114,24 @@ after a departure always assigns a valid Master instead of throwing.
 
 ---
 
-## 5. Follower role  ☐
+## 5. Follower role  ☑  *(done)*
 
-Relevant: FR-13, FR-16.
-- Add the optional **Follower** role, activated when the lobby has **4+ players**.
-- Follower is on the **Insider team**, **knows who the Insider is**, and protects them.
-- Update role assignment in `SetupState`, the per-player private role reveal, and win resolution
-  so the Follower is counted on the Insider side.
+Relevant: FR-13, FR-16. `SetupState.assignRoles()` now assigns a Follower — uniformly at random
+from the non-Master, non-Insider pool — whenever the lobby has **`FOLLOWER_MIN_PLAYERS` (4) or
+more** players (new constant in `gameParam.js`, alongside `MIN_PLAYERS`/`MAX_PLAYERS`); below that,
+behavior is unchanged (Master + Insider + Commoners only). The Follower is on the Insider's team and
+is told who the Insider is: their `roleAssigned` payload gets an extra `insiderId` field that no
+other player's payload carries, and their setup overlay (`TEXT.overlay.follower`) names the Insider
+by name — `{{insiderName}}` is interpolated server-side (it's a secret only `SetupState` can see),
+unlike the public `{{name}}` (Master) placeholder the client fills in. Win resolution needed **no
+changes**: `resolveWinner()` already just checks whether the Insider was voted out, and the client
+only ever renders the binary `"INSIDER WINS"` / `"CITIZENS WIN"` label, which already covers the
+Follower being on the Insider side. A Follower disconnecting mid-round is **not** treated as
+critical (`wasCriticalRole` stays Master/Insider-only) since nothing mechanically depends on them.
+Voting is unchanged — the Follower is voteable exactly like a Commoner. Covered by
+`tests/roleAssignment.test.js` (no Follower under 4 players, exactly one Follower at 4+, correct
+`insiderId` on the Follower's payload only, and the setup overlay text naming the Insider only to
+the Follower).
 
 ---
 
@@ -170,9 +181,9 @@ rotation, tie-break branches, config enforcement).
 
 **Now covered:** Master rotation (`nextMaster()`'s cursor wrap-around, `playAgain()` after a
 departure), abort reason codes (`endRoundReason` → `critical_role_left` / `too_few_players`), the
-guessing baton re-route on disconnect, tie-candidate pruning in `VoteState.onPlayerLeft`, and
-room-capacity enforcement (`Game.isFull()`, `GameManager.addPlayer` accept/reject) — see
-`tests/disconnect.test.js`, `tests/guessingFlow.test.js`, `tests/voteFlow.test.js`,
-`tests/roomCapacity.test.js` (32 → 54 tests).
-Still hand-tested only: role assignment (incl. the unbuilt Follower role) and the unbuilt tie-break
-branches (§6).
+guessing baton re-route on disconnect, tie-candidate pruning in `VoteState.onPlayerLeft`,
+room-capacity enforcement (`Game.isFull()`, `GameManager.addPlayer` accept/reject), and role
+assignment incl. the Follower threshold, its private `insiderId` reveal, and the setup overlay text
+that names the Insider to the Follower — see `tests/disconnect.test.js`, `tests/guessingFlow.test.js`,
+`tests/voteFlow.test.js`, `tests/roomCapacity.test.js`, `tests/roleAssignment.test.js` (32 → 58 tests).
+Still hand-tested only: the unbuilt tie-break branches (§6).

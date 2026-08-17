@@ -6,6 +6,7 @@ const RoomRoles = Object.freeze({
 const GameRoles = Object.freeze({
     MASTER: "Master",
     INSIDER: "Insider",
+    FOLLOWER: "Follower",
     COMMONER: "Commoner"
 });
 

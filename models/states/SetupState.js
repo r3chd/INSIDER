@@ -4,7 +4,7 @@ import Roles from "../../components/constants/rolesEnum.js";
 import TEXT from "../../components/constants/text.js";
 import generateRandomWords from "../../utils/wordService.js";
 import { getIo } from "../../io.js";
-import { TIMERS } from "../../components/constants/gameParam.js";
+import { TIMERS, FOLLOWER_MIN_PLAYERS } from "../../components/constants/gameParam.js";
 export class SetupState extends GameState {
 
     #duration = TIMERS.SETUP;
@@ -41,6 +41,11 @@ export class SetupState extends GameState {
                     break;
                 case Roles.GAME.INSIDER:
                     overlayMessage = TEXT.overlay.insider;
+                    break;
+                case Roles.GAME.FOLLOWER:
+                    // insiderName is a secret only the Follower gets, so it's filled in here
+                    // rather than client-side alongside the public {{name}} (Master) swap
+                    overlayMessage = TEXT.overlay.follower.replace("{{insiderName}}", this.#game.insiderPlayer.name);
                     break;
             }
       
@@ -88,14 +93,26 @@ export class SetupState extends GameState {
         const eligible = playersArray.filter(p => p.id !== master.id);
         const insider = eligible[Math.floor(Math.random() * eligible.length)];
 
+        // follower: on the Insider's team, knows who the Insider is (FR-13, 4+ players only)
+        const followerPool = eligible.filter(p => p.id !== insider.id);
+        const follower = playersArray.length >= FOLLOWER_MIN_PLAYERS
+            ? followerPool[Math.floor(Math.random() * followerPool.length)]
+            : null;
+
         for (const player of eligible) {
-            player.gameRole = player.id === insider.id ? Roles.GAME.INSIDER : Roles.GAME.COMMONER;
+            player.gameRole = player.id === insider.id
+                ? Roles.GAME.INSIDER
+                : player.id === follower?.id
+                    ? Roles.GAME.FOLLOWER
+                    : Roles.GAME.COMMONER;
         }
 
         for (const player of playersArray) {
             this.#game.emitToPlayer(player.id, "roleAssigned", {
                 gameRole: player.gameRole,          // only send their own role
-                masterId: master.id                 // send master id for everyone
+                masterId: master.id,                // send master id for everyone
+                // only the Follower is told who the Insider is
+                ...(player.id === follower?.id ? { insiderId: insider.id } : {})
             });
         }
     }

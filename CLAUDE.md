@@ -23,8 +23,9 @@ npm run lint       # next lint (ESLint 9) — BROKEN, don't bother: `next lint` 
 logic (`tests/voteResolution.test.js` for the pure resolver, `tests/voteFlow.test.js` for `VoteState`
 orchestration + reset), disconnect/host-handoff/round-reaction behavior (`tests/disconnect.test.js`),
 the guessing-turn baton re-route on disconnect (`tests/guessingFlow.test.js`), phase-timer
-cancellation on `exit()` (`tests/stateTimers.test.js`), and room-capacity enforcement
-(`tests/roomCapacity.test.js`). There is **no** browser/integration harness, so gameplay is still
+cancellation on `exit()` (`tests/stateTimers.test.js`), room-capacity enforcement
+(`tests/roomCapacity.test.js`), and role assignment incl. the Follower threshold
+(`tests/roleAssignment.test.js`). There is **no** browser/integration harness, so gameplay is still
 exercised by hand: run `npm run dev` and open multiple browser tabs — **each tab is a separate
 player/socket**. Create a room in tab 1 (note the room code), join from other tabs, then start from
 the host tab. `MIN_PLAYERS` (3) tabs are required to start; joins past `MAX_PLAYERS` (8) are
@@ -90,11 +91,14 @@ listener, which avoids missing the first event during the mount). The shared tim
 
 ### Roles & constants
 `components/constants/` holds enums/config imported by **both** server and client (unusual but
-intentional): `rolesEnum.js` (`ROOM.LEADER/MEMBER` vs `GAME.MASTER/INSIDER/COMMONER`),
-`gameParam.js` (`MIN_PLAYERS`, `MAX_PLAYERS`, and the `TIMERS` object every phase's `#duration` is
-read from), `text.js` (overlay copy with `{{name}}` placeholders).
+intentional): `rolesEnum.js` (`ROOM.LEADER/MEMBER` vs `GAME.MASTER/INSIDER/FOLLOWER/COMMONER`),
+`gameParam.js` (`MIN_PLAYERS`, `MAX_PLAYERS`, `FOLLOWER_MIN_PLAYERS`, and the `TIMERS` object every
+phase's `#duration` is read from), `text.js` (overlay copy with `{{name}}` placeholders).
 Note the two role axes: **room role** (host vs member) is separate from **game role** (assigned at
-SetupState). `utils/wordService.js` loads `public/assets/words.txt` and returns 3 unique random words.
+SetupState). `SetupState.assignRoles()` assigns a Follower — on the Insider's team, told the
+Insider's id via a private `insiderId` field on their `roleAssigned` payload — whenever the lobby
+has `FOLLOWER_MIN_PLAYERS` (4) or more players; below that only Master/Insider/Commoner exist.
+`utils/wordService.js` loads `public/assets/words.txt` and returns 3 unique random words.
 
 ## Gotchas / known dead code
 
@@ -104,9 +108,8 @@ with the unused `GameContext.js` placeholder, the dead second `return` in `app/p
 never-wired `components/Lobby/` component, and the broken `utils/insertText.js` helper, were removed —
 see ROADMAP §2).
 - **`VoteState` is now implemented** (tally → win resolution → Master-decides tie-break → `result`,
-  plus host Play Again / Return to Lobby). Still missing: the **Follower role** and a **runoff
-  re-vote** (ties are settled by the Master, not a second vote). The Master cannot be voted out,
-  enforced in `Game.votePlayer`.
+  plus host Play Again / Return to Lobby). Still missing: a **runoff re-vote** (ties are settled by
+  the Master, not a second vote). The Master cannot be voted out, enforced in `Game.votePlayer`.
 
 `INSIDER.md` has full game rules and design; the README's plan section tracks requirements and the
 suggested build order for the unfinished phases.

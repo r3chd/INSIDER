@@ -52,7 +52,7 @@ and send player actions.
 
 ### 3.3 Roles
 - **FR-12** On game start, assign exactly one **Master** and one **Insider**; all others are **Commoners**.
-- **FR-13** Add the optional **Follower** role when the lobby has **4+ players** *(not yet implemented)*.
+- **FR-13** Add the optional **Follower** role when the lobby has **4+ players**.
 - **FR-14** Reveal the **Master publicly**; keep every other role **hidden** from other players.
 - **FR-15** Each player is privately told **their own role** only.
 - **FR-16** Role rules:
@@ -150,7 +150,9 @@ server.js  ──▶ GameManager ──▶ Game ──start──▶ GameState
   should rotate (or be re-randomized) between rounds.
 - [ ] **Runoff / Guesser tie-break** — ties are settled by the Master only. The design's
   runoff re-vote and "Guesser decides" branch (FR-29, FR-31) are not implemented.
-- [ ] **Follower role** not implemented (FR-13).
+- [x] **Follower role** — implemented: `SetupState.assignRoles()` assigns a Follower (on the
+  Insider's team, told the Insider's identity via a private `insiderId` field) whenever the lobby
+  has 4+ players (FR-13). Covered by `tests/roleAssignment.test.js`.
 - [x] **Disconnect handling** — implemented: `server.js`'s `disconnect` resolves the leaver's room
   and calls `GameManager.removePlayer`; `Game.removePlayer` clears the leaver's cast vote and hands
   off `ROOM.LEADER` host on the host leaving; `Game.isEmpty()` reclaims empty rooms. An in-progress
@@ -176,7 +178,7 @@ server.js  ──▶ GameManager ──▶ Game ──start──▶ GameState
    (`pages/index.js`, `GameContext.js`, `models/Room.js`).
 3. Reconcile and centralize player-count + timer config (MIN/MAX, enforce MAX on join).
 4. **Master rotation** between rounds (so `Play Again` doesn't reuse the same Master).
-5. Add the **Follower** role and 4+ player branching (FR-13).
+5. ~~Add the **Follower** role and 4+ player branching (FR-13).~~ ✅ done
 6. Upgrade the tie-break: runoff re-vote / "Guesser decides" (FR-29, FR-31).
 7. Add reconnection/state-recovery (NFR-3/4) and host-configurable timers (FR-34).
 8. (Stretch) Persistence layer + separate frontend/backend hosting.
