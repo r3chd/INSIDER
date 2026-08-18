@@ -71,23 +71,27 @@ and send player actions.
 - **FR-21** Run a configurable **Q&A timer** (default 3 minutes).
 - **FR-22** Allocate a **turn order** and pass an "ask" action between non-Master players.
 - **FR-23** The **Master** confirms when the word has been guessed (ends the phase early).
-- **FR-24** Record the **Guesser** (player who guessed correctly).
+- **FR-24** Record the **Guesser** (player who guessed correctly). *(implemented —
+  `Game.guesserId`, set to whoever holds the turn baton when the Master signals `wordFound`)*
 - **FR-25** On timer expiry without a guess, mark the round **word not found** and continue.
 - **FR-26** *(Hardening)* Validate that turn/guess actions come from the **authorized** player.
 
 ### 3.6 Reveal Phase
 - **FR-27** Briefly show all players the **word** and whether it was **found**.
 
-### 3.7 Discussion & Voting *(implemented — `VoteState`; Master-decides tie-break)*
+### 3.7 Discussion & Voting *(implemented — `VoteState`; Guesser-decides tie-break, Master fallback)*
 - **FR-28** Run a configurable **discussion/vote timer** *(implemented as a fixed 18s vote
   timer; not yet host-configurable, see FR-34)*.
 - **FR-29** *(Optional)* **Judge the Guesser** first: majority "yes" resolves the round based
   on whether the Guesser is the Insider. *(not implemented)*
 - **FR-30** **Final Judgement:** each player votes for one other player before the timer expires.
   *(implemented; the Master cannot be voted for — enforced server-side in `Game.votePlayer`)*
-- **FR-31** **Tie-break rules:** *(implemented as **Master-decides only** — a 15s step where the
-  Master eliminates one of the tied candidates)*
-  - Guesser not in the tie → the **Guesser** decides. *(not implemented — Master decides instead)*
+- **FR-31** **Tie-break rules:** *(implemented — a 15s step; `VoteState.startTieBreak` picks the
+  decider)*
+  - Guesser not in the tie → the **Guesser** decides. *(implemented — also falls back to the
+    Master if the recorded Guesser has already left the room, disconnects mid-tie-break, or is
+    on the Insider's team (Insider/Follower), since either would just eliminate whichever
+    candidate protects their own side)*
   - Guesser in the tie → the **Master** decides. *(implemented)*
 - **FR-32** **Win resolution:** *(implemented in `Game.resolveWinner`)*
   - Voted player **is** the Insider → **Insider team loses** (citizens win).
@@ -127,7 +131,7 @@ server.js  ──▶ GameManager ──▶ Game ──start──▶ GameState
    LobbyState ─▶ SetupState ─▶ GuessingState ─▶ RevealState ─▶ VoteState
                 (enter/exit/onPlayerAction + timer→nextState)         │
                                                                       ▼
-                          tally ─▶ resolveWinner ─▶ [Master tie-break] ─▶ result
+                          tally ─▶ resolveWinner ─▶ [Guesser/Master tie-break] ─▶ result
                           (resetGame / playAgain loop back to LobbyState)
 ```
 
@@ -138,18 +142,26 @@ server.js  ──▶ GameManager ──▶ Game ──start──▶ GameState
   advances phases, while `resetGame()` / `playAgain()` return the room to `LobbyState`.
 - Most states follow a `setTimeout → handleTimerExpired → nextState` pattern (candidate for shared
   base logic). **`VoteState` is the exception:** instead of calling `nextState()` it tallies votes,
-  resolves a winner, optionally runs a 15s Master tie-break, then emits a terminal `result`.
+  resolves a winner, optionally runs a 15s tie-break (the Guesser decides if eligible, the
+  Master otherwise), then emits a terminal `result`.
 
 ---
 
 ## 6. Known Gaps & Tech Debt (to resolve)
 - [x] **Voting phase** — implemented: `VoteState` tallies votes, resolves the winner
-  (`Game.resolveWinner`), runs a Master-decides tie-break, and emits a terminal `result`
+  (`Game.resolveWinner`), runs a tie-break, and emits a terminal `result`
   with Play Again / Return to Lobby. Covered by unit tests (see below).
-- [ ] **Master rotation** — `Play Again` reuses the **same Master** every round; the Master
-  should rotate (or be re-randomized) between rounds.
-- [ ] **Runoff / Guesser tie-break** — ties are settled by the Master only. The design's
-  runoff re-vote and "Guesser decides" branch (FR-29, FR-31) are not implemented.
+- [x] **Master rotation** — implemented: `Game.nextMaster()` rotates the Master by player id
+  between rounds instead of reusing the same one.
+- [x] **Guesser-decides tie-break** — implemented: `Game.guesserId` records who guessed
+  correctly (FR-24), set when the Master signals `wordFound`. `VoteState.startTieBreak` routes
+  the tie-break to the Guesser when they're not among the tied candidates, falling back to the
+  Master otherwise — including when the recorded Guesser has already left the room, or
+  disconnects mid-tie-break (FR-31). Covered by `tests/guessingFlow.test.js` and
+  `tests/voteFlow.test.js`.
+- [ ] **Runoff re-vote / Judge the Guesser** — the tie is still settled by a single decider
+  (Guesser or Master), not a second vote round between the tied candidates; the optional
+  pre-vote "Judge the Guesser" step (FR-29) is not implemented.
 - [x] **Follower role** — implemented: `SetupState.assignRoles()` assigns a Follower (on the
   Insider's team, told the Insider's identity via a private `insiderId` field) whenever the lobby
   has 4+ players (FR-13). Covered by `tests/roleAssignment.test.js`.
@@ -179,7 +191,8 @@ server.js  ──▶ GameManager ──▶ Game ──start──▶ GameState
 3. Reconcile and centralize player-count + timer config (MIN/MAX, enforce MAX on join).
 4. **Master rotation** between rounds (so `Play Again` doesn't reuse the same Master).
 5. ~~Add the **Follower** role and 4+ player branching (FR-13).~~ ✅ done
-6. Upgrade the tie-break: runoff re-vote / "Guesser decides" (FR-29, FR-31).
+6. ~~Add the **Guesser-decides** tie-break branch (FR-24, FR-31).~~ ✅ done. Remaining: a
+   runoff re-vote between tied candidates, and the optional "Judge the Guesser" pre-step (FR-29).
 7. Add reconnection/state-recovery (NFR-3/4) and host-configurable timers (FR-34).
 8. (Stretch) Persistence layer + separate frontend/backend hosting.
 

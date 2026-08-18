@@ -31,6 +31,7 @@ export default class Game {
     #masterPlayer; // Current leader of round
     #lastMasterId = null; // rotation cursor: survives #resetRound on purpose
     #wordFound;
+    #guesserId = null; // player who guessed correctly this round, or null (FR-24)
 
 
     addPlayer(player) {
@@ -239,6 +240,7 @@ export default class Game {
         this.#masterPlayer = null;
         this.#targetWord = "not yet chosen";
         this.#wordFound = false;
+        this.#guesserId = null;
         for (const player of this.#connectedPlayers.values()) {
             player.gameRole = Roles.UNDEFINED;
         }
@@ -374,6 +376,15 @@ export default class Game {
 
     get wordFound() {
         return this.#wordFound;
+    }
+
+    // player who guessed correctly this round, or null if nobody has yet (FR-24)
+    set guesserId(guesserId) {
+        this.#guesserId = guesserId;
+    }
+
+    get guesserId() {
+        return this.#guesserId;
     }
 
     get state() {

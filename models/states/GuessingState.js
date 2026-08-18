@@ -10,6 +10,10 @@ export class GuessingState extends GameState {
     #wordFound = false;
     #timerExpirationRun = false;
     #timer;
+    #masterSocket;
+    #onWordFound;
+    #activeSocket;
+    #onNextTurn;
 
     constructor(game) {
         super();
@@ -32,11 +36,13 @@ export class GuessingState extends GameState {
             this.handleTimerExpired();
         }, this.#duration);
 
-        const masterSocket = this.#game.masterPlayer.socket;
-        masterSocket.once("wordFound", () => {
+        this.#masterSocket = this.#game.masterPlayer.socket;
+        this.#onWordFound = () => {
             this.#wordFound = true;
+            this.#game.guesserId = this.#activeGuesserId; // FR-24: whoever holds the turn just guessed right
             this.handleTimerExpired();
-        });
+        };
+        this.#masterSocket.once("wordFound", this.#onWordFound);
 
         this.#passTurnTo(this.#nextEligible(null));
 
@@ -70,9 +76,11 @@ export class GuessingState extends GameState {
         });
         this.#game.emit("showGuesser", player.id);
 
-        player.socket.once("nextTurn", () => {
+        this.#activeSocket = player.socket;
+        this.#onNextTurn = () => {
             this.#passTurnTo(this.#nextEligible(this.#activeGuesserId));
-        });
+        };
+        this.#activeSocket.once("nextTurn", this.#onNextTurn);
     }
 
     // only matters if the leaver held the turn: their "nextTurn" handler died with
@@ -96,7 +104,12 @@ export class GuessingState extends GameState {
     }
 
     exit() {
-        // stop the round timer from firing after we've moved on
+        // stop the round timer from firing after we've moved on, and drop the listeners
+        // we registered so they can't fire late against this stale instance in a later
+        // round (e.g. a dangling nextTurn firing #passTurnTo and broadcasting showGuesser
+        // into whatever phase the room has since moved on to)
         clearTimeout(this.#timer);
+        this.#masterSocket?.off("wordFound", this.#onWordFound);
+        this.#activeSocket?.off("nextTurn", this.#onNextTurn);
     }
 }

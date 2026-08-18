@@ -137,11 +137,49 @@ the Follower).
 
 ## 6. Upgrade the tie-break (runoff / "Guesser decides")  ◐
 
-Relevant: FR-29, FR-31. Currently implemented as **Master-decides only** (a 15s step).
-- **"Guesser decides" branch:** when the Guesser is **not** among the tied candidates, the
-  **Guesser** breaks the tie (not the Master).
+Relevant: FR-24, FR-29, FR-31.
+
+**Done — "Guesser decides" branch (FR-24, FR-31):** `Game` now records who guessed correctly.
+`GuessingState` sets `game.guesserId` to whoever currently holds the turn baton the moment the
+Master fires `wordFound` — that player *is* the Guesser (FR-24). `VoteState.startTieBreak`
+picks a decider from that: the Guesser, if one was recorded, is still in the room, and isn't
+themselves one of the tied candidates; the Master otherwise (no Guesser recorded, the Guesser is
+tied, or the Guesser already left) — matching FR-31's two branches. The `tiebreak` `stateChange`
+payload carries `deciderId`/`deciderRole` so the client can name the right person
+(`Game.jsx`'s tie-break message branches on `deciderRole`). A late-breaking edge case: if the
+Guesser-as-decider disconnects *during* the 15s window, `VoteState.onPlayerLeft` re-derives the decider through the
+same `#pickDecider` logic (rather than a separately-hardcoded fallback) and re-broadcasts the
+`tiebreak` state — reusing the original `startTime` so the client's countdown doesn't restart —
+whenever it actually changes, so clients never sit staring at a stale "the Guesser decides"
+message (a departing Master already force-ends the round via the existing `wasCriticalRole` path,
+so that direction needs no new handling). `#pickDecider` also refuses to hand the decision to the
+**Insider or Follower** even when they're the recorded Guesser and not a tied candidate — either
+would just eliminate whichever candidate protects their own team, so the Master decides instead.
+Separately, `GuessingState.exit()` now removes both the `wordFound` listener registered in
+`enter()` and the `nextTurn` listener registered for whoever currently holds the turn baton in
+`#passTurnTo`; left dangling (as they were before this fix), a stale listener from an aborted or
+already-finished round could fire later against a dead `GuessingState` instance — corrupting
+`guesserId` for a subsequent round (`wordFound`), or re-broadcasting `showGuesser`/
+`showGuessButton` into whatever phase the room has since reached if that same player holds the
+turn again (`nextTurn`). Covered by `tests/guessingFlow.test.js` (guesser recording, both listener
+cleanups) and `tests/voteFlow.test.js` (decider selection incl. the Insider/Follower exclusion,
+the fallback edge cases, the disconnect hand-off, and the re-broadcast).
+
+**Known limitation:** the `tiebreak` payload's `deciderRole` (and, by extension, `deciderId`
+compared against the already-public Master id) can let attentive players deduce that the recorded
+Guesser is on the Insider's team — if the round's `showGuesser` history shows the Guesser alive,
+uncontested, and not among the tied candidates, yet the Master decides anyway, the Insider/Follower
+exclusion in `#pickDecider` is the only explanation. This is a property of FR-31's specified
+fallback rule itself (any implementation that lets the Guesser decide unless they're on the
+Insider's team is deducible this way from information — who held the turn, who's tied, who's still
+in the room — that's already public), not a bug introduced by this implementation; no fix is
+planned short of redesigning the fallback rule.
+
+**Still open:**
+
 - **Runoff re-vote:** add a second vote round between tied candidates instead of settling every
-  tie by a single person's decision.
+  tie by a single decider's choice. This is a distinct mechanic from FR-31 (which specifies a
+  decider, not a re-vote), not an extension of the work above.
 - *(Optional, FR-29)* **Judge the Guesser** step before the final vote: a majority "yes" resolves
   the round based on whether the Guesser is the Insider.
 
@@ -182,8 +220,11 @@ rotation, tie-break branches, config enforcement).
 **Now covered:** Master rotation (`nextMaster()`'s cursor wrap-around, `playAgain()` after a
 departure), abort reason codes (`endRoundReason` → `critical_role_left` / `too_few_players`), the
 guessing baton re-route on disconnect, tie-candidate pruning in `VoteState.onPlayerLeft`,
-room-capacity enforcement (`Game.isFull()`, `GameManager.addPlayer` accept/reject), and role
+room-capacity enforcement (`Game.isFull()`, `GameManager.addPlayer` accept/reject), role
 assignment incl. the Follower threshold, its private `insiderId` reveal, and the setup overlay text
-that names the Insider to the Follower — see `tests/disconnect.test.js`, `tests/guessingFlow.test.js`,
-`tests/voteFlow.test.js`, `tests/roomCapacity.test.js`, `tests/roleAssignment.test.js` (32 → 58 tests).
-Still hand-tested only: the unbuilt tie-break branches (§6).
+that names the Insider to the Follower, and the Guesser-decides tie-break routing (guesser
+recording and its listener cleanup, decider selection incl. the Insider/Follower exclusion, the
+guesser-already-left / guesser-disconnects-mid-tie-break fallbacks, and the decider-change
+re-broadcast) — see `tests/disconnect.test.js`, `tests/guessingFlow.test.js`,
+`tests/voteFlow.test.js`, `tests/roomCapacity.test.js`, `tests/roleAssignment.test.js` (32 → 69 tests).
+Still hand-tested only: the runoff re-vote and Judge-the-Guesser branches (§6).

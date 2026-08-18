@@ -93,6 +93,125 @@ test("only the Master can break a tie, and their pick resolves the winner", () =
   game.state.exit(); // clear pending timers so the test process can exit
 });
 
+// FR-31: when the Guesser isn't among the tied candidates, they break the tie instead of the Master
+test("the Guesser decides the tie when they are not among the tied candidates", () => {
+  const { game, captured } = makeVotingGame();
+  game.guesserId = "c2"; // c2 correctly guessed the word this round
+  game.handleClick("c1", "ins");
+  game.handleClick("m", "c1");           // 1-1 tie: ins vs c1 -- c2 is not one of them
+  game.state.handleTimerExpired();
+  assert.ok(has(captured, "tiebreak"));
+
+  game.handleClick("m", "ins");          // the Master's pick is now ignored
+  assert.equal(lastResult(captured), undefined);
+
+  game.handleClick("c2", "c1");          // the Guesser's pick resolves it
+  assert.equal(lastResult(captured).winningTeam, "insider");
+  game.state.exit();
+});
+
+// FR-31: Guesser in the tie -> the Master decides (unchanged behavior)
+test("the Master decides when the Guesser is one of the tied candidates", () => {
+  const { game, captured } = makeVotingGame();
+  game.guesserId = "c1"; // c1 guessed correctly but is also tied
+  game.handleClick("c1", "ins");
+  game.handleClick("c2", "c1");          // 1-1 tie: ins vs c1 -- c1 (the Guesser) is tied
+  game.state.handleTimerExpired();
+
+  game.handleClick("c1", "ins");         // the Guesser's pick is ignored -- they're a candidate, not decider
+  assert.equal(lastResult(captured), undefined);
+
+  game.handleClick("m", "ins");          // Master decides as usual
+  assert.equal(lastResult(captured).winningTeam, "citizens");
+  game.state.exit();
+});
+
+test("the Master decides when the recorded Guesser has already left the room", () => {
+  const { game, captured } = makeVotingGame();
+  game.guesserId = "ghost"; // recorded guesser is no longer in the room
+  game.handleClick("c1", "ins");
+  game.handleClick("c2", "c1");          // 1-1 tie: ins vs c1
+  game.state.handleTimerExpired();
+
+  game.handleClick("c2", "ins");         // a non-master pick is ignored (the ghost isn't the decider)
+  assert.equal(lastResult(captured), undefined);
+
+  game.handleClick("m", "ins");
+  assert.equal(lastResult(captured).winningTeam, "citizens");
+  game.state.exit();
+});
+
+// a decider on the Insider's team would just eliminate whichever candidate helps their own team
+test("the Master decides when the Guesser is the Insider (an Insider-team decider could rig the vote)", () => {
+  const { game, captured } = makeVotingGame();
+  game.guesserId = "ins"; // the Insider happened to hold the turn when the word was found
+  game.handleClick("m", "c1");
+  game.handleClick("ins", "c2");         // 1-1 tie: c1 vs c2 -- the Insider is not a candidate
+  game.state.handleTimerExpired();
+  assert.ok(has(captured, "tiebreak"));
+
+  game.handleClick("ins", "c1");         // the Insider's pick is ignored -- not a valid decider
+  assert.equal(lastResult(captured), undefined);
+
+  game.handleClick("m", "c1");           // the Master decides instead
+  assert.equal(lastResult(captured).winningTeam, "insider");
+  game.state.exit();
+});
+
+test("the Master decides when the Guesser is the Follower (also on the Insider's team)", () => {
+  const { game, captured } = makeVotingGame({ f: Roles.GAME.FOLLOWER });
+  game.guesserId = "f";
+  game.handleClick("m", "c1");
+  game.handleClick("ins", "c2");         // 1-1 tie: c1 vs c2 -- the Follower is not a candidate
+  game.state.handleTimerExpired();
+
+  game.handleClick("f", "c1");           // the Follower's pick is ignored -- not a valid decider
+  assert.equal(lastResult(captured), undefined);
+
+  game.handleClick("m", "c1");
+  assert.equal(lastResult(captured).winningTeam, "insider");
+  game.state.exit();
+});
+
+test("the Master takes over deciding if the Guesser disconnects before deciding", () => {
+  const { game, captured } = makeVotingGame();
+  game.guesserId = "c2";
+  game.handleClick("c1", "ins");
+  game.handleClick("m", "c1");           // tie: ins vs c1; c2 (the Guesser) is the decider
+  game.state.handleTimerExpired();
+  assert.ok(has(captured, "tiebreak"));
+
+  game.removePlayer(game.connectedPlayers.get("c2")); // the decider disconnects mid tie-break
+
+  game.handleClick("m", "ins");          // the Master can now decide immediately
+  assert.equal(lastResult(captured).winningTeam, "citizens");
+  game.state.exit();
+});
+
+// a client left showing "the Guesser slimes someone out" after the decider silently
+// changed to the Master would never learn who to actually wait on
+test("the decider reassignment is re-broadcast so clients don't show a stale decider", () => {
+  const { game, captured } = makeVotingGame();
+  const tiebreaks = () =>
+    captured.filter((e) => e.event === "stateChange" && e.data.state === "tiebreak").map((e) => e.data.data);
+
+  game.guesserId = "c2";
+  game.handleClick("c1", "ins");
+  game.handleClick("m", "c1");           // tie: ins vs c1; c2 (the Guesser) is the decider
+  game.state.handleTimerExpired();
+
+  const first = tiebreaks().at(-1);
+  assert.equal(first.deciderRole, "guesser");
+
+  game.removePlayer(game.connectedPlayers.get("c2")); // the decider disconnects mid tie-break
+
+  const latest = tiebreaks().at(-1);
+  assert.equal(latest.deciderRole, "master", "clients must be told the decider changed");
+  assert.equal(latest.deciderId, game.masterPlayer.id);
+  assert.equal(latest.endTime, first.endTime, "the countdown must not restart");
+  game.state.exit();
+});
+
 test("resetGame returns everyone to the lobby and clears the round", () => {
   const { game, captured } = makeVotingGame();
   game.handleClick("c1", "ins");        // some votes on the board

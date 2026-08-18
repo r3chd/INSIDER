@@ -21,11 +21,12 @@ npm run lint       # next lint (ESLint 9) — BROKEN, don't bother: `next lint` 
 
 `npm test` runs the Node built-in runner (`node --test`) over `tests/*.test.js` — vote/win-resolution
 logic (`tests/voteResolution.test.js` for the pure resolver, `tests/voteFlow.test.js` for `VoteState`
-orchestration + reset), disconnect/host-handoff/round-reaction behavior (`tests/disconnect.test.js`),
-the guessing-turn baton re-route on disconnect (`tests/guessingFlow.test.js`), phase-timer
-cancellation on `exit()` (`tests/stateTimers.test.js`), room-capacity enforcement
-(`tests/roomCapacity.test.js`), and role assignment incl. the Follower threshold
-(`tests/roleAssignment.test.js`). There is **no** browser/integration harness, so gameplay is still
+orchestration + reset, incl. the Guesser-decides tie-break), disconnect/host-handoff/round-reaction
+behavior (`tests/disconnect.test.js`), the guessing-turn baton re-route on disconnect and Guesser
+recording (`tests/guessingFlow.test.js`), phase-timer cancellation on `exit()`
+(`tests/stateTimers.test.js`), room-capacity enforcement (`tests/roomCapacity.test.js`), and role
+assignment incl. the Follower threshold (`tests/roleAssignment.test.js`). There is **no**
+browser/integration harness, so gameplay is still
 exercised by hand: run `npm run dev` and open multiple browser tabs — **each tab is a separate
 player/socket**. Create a room in tab 1 (note the room code), join from other tabs, then start from
 the host tab. `MIN_PLAYERS` (3) tabs are required to start; joins past `MAX_PLAYERS` (8) are
@@ -64,9 +65,12 @@ GameManager  →  Game  →  GameState (one of models/states/*)
   are per-state private fields (Setup 10s, Guessing 18s, Reveal 5s, Vote 18s). This repeated
   timer→nextState pattern is acknowledged tech debt and a candidate for shared base logic.
   `VoteState` is the **exception**: it does not call `nextState()`. On its 18s timer it tallies votes
-  and resolves a winner, branching into a Master-decides tie-break (15s) when the lead is tied, then
-  emits a terminal `result`. `Game.resetGame()` / `Game.playAgain()` return the room to `LobbyState`
-  (Return to Lobby) or start a fresh round (Play Again).
+  and resolves a winner, branching into a tie-break (15s) when the lead is tied — decided by the
+  **Guesser** (`Game.guesserId`, recorded in `GuessingState` when the Master signals `wordFound`) if
+  they're not one of the tied candidates and not on the Insider's team (Insider/Follower), falling
+  back to the **Master** otherwise — then emits a terminal `result`. `Game.resetGame()` /
+  `Game.playAgain()` return the room to `LobbyState` (Return to Lobby) or start a fresh round
+  (Play Again).
 
 ### How server talks to clients (keep hidden info hidden)
 - `Game.emit(event, data)` → broadcasts to the whole room (`io.to(code)`).
@@ -107,9 +111,10 @@ real room aggregate; README references to `RoomManager.js`/`Room.js` are stale (
 with the unused `GameContext.js` placeholder, the dead second `return` in `app/page.js`, the
 never-wired `components/Lobby/` component, and the broken `utils/insertText.js` helper, were removed —
 see ROADMAP §2).
-- **`VoteState` is now implemented** (tally → win resolution → Master-decides tie-break → `result`,
-  plus host Play Again / Return to Lobby). Still missing: a **runoff re-vote** (ties are settled by
-  the Master, not a second vote). The Master cannot be voted out, enforced in `Game.votePlayer`.
+- **`VoteState` is now implemented** (tally → win resolution → Guesser/Master tie-break → `result`,
+  plus host Play Again / Return to Lobby). Still missing: a **runoff re-vote** (every tie is settled
+  by a single decider — the Guesser or the Master — not a second vote) and the optional
+  **"Judge the Guesser"** pre-vote step. The Master cannot be voted out, enforced in `Game.votePlayer`.
 
 `INSIDER.md` has full game rules and design; the README's plan section tracks requirements and the
 suggested build order for the unfinished phases.

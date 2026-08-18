@@ -213,7 +213,11 @@ export default function Game({ fillRef, room }) {
       setShowOverlay(false);
       setResult(null);
       setGuessButtonActive(false);
-      setGameMessage("tie... Master slime someone out.");
+      setGameMessage(
+        data.deciderRole === "guesser"
+          ? "tie... the Guesser slimes someone out."
+          : "tie... Master slime someone out."
+      );
       startTimer(data.startTime, data.endTime);
     }
 
