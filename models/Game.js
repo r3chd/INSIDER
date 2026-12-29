@@ -150,6 +150,8 @@ export default class Game {
     }
 
     handleClick(from, to) {
+        if (!this.hasPlayer(from)) return; // never act on a click from an unknown/spoofed identity (ROADMAP §8)
+
         if (this.#state instanceof LobbyState) {
             this.lobbyClick(from, to);
         } else if (this.#state instanceof VoteState) {
@@ -368,6 +370,11 @@ export default class Game {
             if (player.roomRole === Roles.ROOM.LEADER) return player.id;
         }
         return null;
+    }
+
+    // only the current host may take host-gated actions, e.g. starting the round (ROADMAP §8)
+    isHost(socketId) {
+        return this.hostId === socketId;
     }
 
     set wordFound(wordFound) {

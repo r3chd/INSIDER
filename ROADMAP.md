@@ -194,11 +194,38 @@ planned short of redesigning the fallback rule.
 
 ---
 
-## 8. Action authorization hardening  ☐
+## 8. Action authorization hardening  ☑  *(done)*
 
-Relevant: FR-26, NFR-1. Clients can currently spoof `nextTurn` / `wordFound`. Validate that
-turn/guess/vote actions originate from the **authorized** player before applying them
-server-side (the server is authoritative — don't trust the emitter).
+Relevant: FR-26, NFR-1. Investigation corrected the roadmap's original premise: `nextTurn` and
+`wordFound` were never actually spoofable — `GuessingState` registers those listeners on the
+literal Socket.IO connection object of the active guesser / Master
+(`this.#activeSocket.once("nextTurn", ...)`, `this.#masterSocket.once("wordFound", ...)`), and a
+Socket.IO listener bound to one socket only fires for events emitted on that same connection, so a
+different client's socket cannot trigger them.
+
+The real gaps were in `server.js`:
+
+- **`playerClicked`**: trusted the client-supplied `data.clickingPlayer` / `data.room` fields
+  instead of the connection's own `socket.id` / server-tracked `currentRoomCode`. A modified
+  client could claim any other in-room player's id and cast a vote, or resolve a tie-break, as
+  them. Fixed by deriving both from the connection itself — `game.handleClick(socket.id,
+  data.clickedPlayer)` against `gameManager.getGame(currentRoomCode)` — and dropping the
+  now-unused `clickingPlayer`/`room` fields from the client's emit (`Game.jsx`).
+- **`startGame`**: had no host check at all, unlike `playAgain`/`returnToLobby` which both already
+  gate on `game.hostId === socket.id`. Any connected player could start the round. Fixed with a new
+  `Game.isHost(socketId)` predicate (mirrors the existing `isFull()` pattern), applied the same way
+  the other two host-gated actions already were.
+- **Defense in depth:** `Game.handleClick(from, to)` — the single chokepoint every click/vote flows
+  through — now refuses to act at all when `from` isn't a connected player of that game
+  (`hasPlayer(from)`, which already existed but was unused). This closes cross-room injection (a
+  socket acting against a room it was never added to) independent of the `playerClicked` fix above.
+
+Covered by `tests/actionAuthorization.test.js`: `isHost` true only for the current host, and a
+vote from an unknown/non-member socket id is ignored while a real player's vote still counts. The
+`socket.id`-vs-payload swap and the `startGame` host guard themselves live in `server.js`, which
+(like `playAgain`/`returnToLobby`'s pre-existing host checks) has no automated test harness in this
+project — verified by code review and the full suite staying green, not by a dedicated test.
+Verified with `npm test` (72/72) and `npm run build`.
 
 ---
 
@@ -226,5 +253,9 @@ that names the Insider to the Follower, and the Guesser-decides tie-break routin
 recording and its listener cleanup, decider selection incl. the Insider/Follower exclusion, the
 guesser-already-left / guesser-disconnects-mid-tie-break fallbacks, and the decider-change
 re-broadcast) — see `tests/disconnect.test.js`, `tests/guessingFlow.test.js`,
-`tests/voteFlow.test.js`, `tests/roomCapacity.test.js`, `tests/roleAssignment.test.js` (32 → 69 tests).
-Still hand-tested only: the runoff re-vote and Judge-the-Guesser branches (§6).
+`tests/voteFlow.test.js`, `tests/roomCapacity.test.js`, `tests/roleAssignment.test.js` (32 → 69 tests),
+and the action-authorization membership gate on `Game.handleClick` plus the `isHost` host-gate
+predicate (§8) — see `tests/actionAuthorization.test.js` (69 → 72 tests).
+Still hand-tested only: the runoff re-vote and Judge-the-Guesser branches (§6), and the `server.js`
+wiring itself (the `playerClicked` identity swap and the `startGame` host guard) since this project
+has no browser/integration harness.

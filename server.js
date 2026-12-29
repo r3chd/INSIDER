@@ -124,7 +124,7 @@ app.prepare().then(() => {
         // on start button pressed
         socket.on("startGame", (roomCode) => {
             const gameToStart = gameManager.getGame(roomCode);
-            if (!gameToStart) return;
+            if (!gameToStart || !gameToStart.isHost(socket.id)) return;
             const count = gameToStart.connectedPlayers.size;
             if (count < MIN_PLAYERS) {
                 socket.emit("startGameError", { reason: "not_enough_players", min: MIN_PLAYERS });
@@ -180,13 +180,15 @@ app.prepare().then(() => {
 
         socket.on("playerClicked", (data) => {
 
-            console.log(data.clickingPlayer, "has clicked on", data.clickedPlayer, "in room", data.room);
+            // never trust who the client says is clicking or which room they're targeting --
+            // both are derived server-side from the connection itself (ROADMAP §8)
+            if (!currentRoomCode) return;
+            const game = gameManager.getGame(currentRoomCode);
+            if (!game) return;
 
-            // need to check gamestate
-            // handling the vote
-            const game = gameManager.getGame(data.room);
+            console.log(socket.id, "has clicked on", data.clickedPlayer, "in room", currentRoomCode);
 
-            game.handleClick(data.clickingPlayer, data.clickedPlayer);
+            game.handleClick(socket.id, data.clickedPlayer);
         })
     });
 

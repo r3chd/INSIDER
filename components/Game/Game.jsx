@@ -146,9 +146,7 @@ export default function Game({ fillRef, room }) {
     // if player.votes = 0;???
     console.log(clickedPlayer, "Id player");
     socket.emit("playerClicked", {
-      clickingPlayer: socket.id,
-      clickedPlayer: clickedPlayer,
-      room: roomCode
+      clickedPlayer: clickedPlayer
     })
 
   }
