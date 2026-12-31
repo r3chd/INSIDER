@@ -12,9 +12,9 @@ making changes. It holds the rules, architecture, and build order.
 
 ## Current state
 
-The rewrite's code does not exist yet. The Next.js code in this branch, along with `README.md`,
-`INSIDER.md`, and `ROADMAP.md`, belongs to the old version and will be cleared. Use it for reference
-only: don't extend it or copy its structure. It also stays available on `main` until launch.
+The old Next.js version has been cleared, and the rewrite's code does not exist yet. The old code is
+at the tag `v1-legacy`, and stays on `main` until launch. Use it for reference only: don't copy its
+structure. `shared/words.txt` is the word list carried over from it.
 
 Update this section, and add the setup and test commands, as the new code lands.
 
