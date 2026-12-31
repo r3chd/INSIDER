@@ -58,18 +58,14 @@ Next.js is dropped because a live game gains little from server rendering.
 or gone. In those cases the Master decides. If the decider runs out of time, the Insider's team wins
 **(proposed)**. The screen must not explain why the Master was chosen, because that can reveal a role.
 
-### Typed and voice rooms
+### Asking questions
 
-The host picks a mode in the lobby. The default is Typed.
+Questions are typed in the app. Every game works this way by default, and it is all we build at first.
 
-| | Typed | Voice |
-|---|---|---|
-| Asking | Active player types a question | Active player asks out loud |
-| Answering | Master taps a button | Master taps a button |
-| The Tape records | Player, question, answer | Player, answer |
-
-Voice mode is for groups already on a call or in the same room. We don't carry any audio. Both modes
-use the same rules and phases: Voice only hides the text box and leaves the question text empty.
+**Later: a call option.** Some groups will already be talking in separate software such as Discord. The
+host will be able to say so in the lobby. The active player then asks out loud and presses
+**I've asked** instead of typing, and the Master answers with the same buttons. The Tape records the
+player and the answer, with no question text. The game never carries audio.
 
 ### Timers (proposed)
 
@@ -77,13 +73,12 @@ use the same rules and phases: Voice only hides the text box and leaves the ques
 |---|---|
 | Setup | 20 seconds |
 | Questions | 5 minutes total, host can choose 3, 5, or 8 |
-| One player's turn to ask | 25 seconds in Typed, then it passes on |
+| One player's turn to ask | 25 seconds, then it passes on |
 | Reveal | 6 seconds |
 | Vote | 60 seconds, ends early once everyone has voted |
 | Tie-break | 20 seconds |
 
-These are starting points to tune in playtests. Voice turns have no separate limit: the active
-player can pass, and the Master's answer moves the turn on.
+These are starting points to tune in playtests.
 
 ## 4. Our twist
 
@@ -141,9 +136,12 @@ per connection, and text is always rendered as plain text. A host can remove a p
 
 ## 8. Interface
 
-Phase 2 decides the name, theme, colours, type, and motion through mockups that both of us approve.
+**Look:** clean pixel art with CRT effects, and clean animations that support the gameplay.
+
+Phase 2 turns this into a name, colours, type, and motion through mockups that both of us approve.
 Fixed requirements: designed for phones first, usable by keyboard, readable contrast, never colour
-alone to convey meaning, and reduced motion respected.
+alone to convey meaning, and reduced motion respected. CRT effects must not make text harder to read,
+and flicker or movement in them turns off with reduced motion.
 
 ## 9. Testing
 
@@ -166,14 +164,15 @@ alone to convey meaning, and reduced motion respected.
 1. **Setup:** workspaces, TypeScript, CI, and an empty app deployed online.
 2. **Design:** name, theme, mockups, and basic components.
 3. **Rooms:** create, join by link, lobby, settings, and reconnect.
-4. **Core game:** a full round in both modes, with the live question log.
+4. **Core game:** a full round with typed questions and the live question log.
 5. **The Tape:** the log in the vote screen, then a playtest to choose the Drift or the Decoy.
+   The call option can be added any time after this.
 6. **Release:** polish, real-device testing, then merge `develop` into `main`.
 
 Phases 2 and 3 can run in parallel. Each phase is split into small PRs.
 
 ## 12. Still to settle
 
-- **Name and theme:** in phase 2.
+- **Name and detailed visual design:** in phase 2.
 - **Hosting:** in phase 1. It needs one always-on Node server with WebSocket support.
 - **Word list:** the current list has only about 26 words. We need a few hundred before release.

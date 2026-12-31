@@ -246,13 +246,13 @@ For `develop`, require a PR, one approval, and the `check` and `e2e` checks. For
 
 **Hosting choice: Render.** It runs one long-lived Node process, supports WebSockets, and deploys from GitHub once CI passes. We start on its free plan, which sleeps after 15 minutes without traffic and takes about a minute to wake. That is fine for development but not for players, so we move to the smallest paid plan (`0.5c-512mb`) before release.
 
-- [ ] **Step 1: Choose the region closest to most players**
+- [x] **Step 1: Choose the region closest to most players**
 
-One of `oregon`, `ohio`, `virginia`, `frankfurt`, or `singapore`. **It can't be changed later** without recreating the service.
+`singapore`, because most players will be in Oceania and Render has no region there. **It can't be changed later** without recreating the service.
 
 - [ ] **Step 2: Write `render.yaml`**
 
-One service with `type: web`, `runtime: node`, `name: party-game`, `plan: free`, the chosen `region`, `branch: develop`, `autoDeployTrigger: checksPass`, `healthCheckPath: /health`, `buildCommand: npm ci --include=dev && npm run build`, and `startCommand: npm start`. `--include=dev` is needed because Vite is a dev dependency.
+One service with `type: web`, `runtime: node`, `name: party-game`, `plan: free`, `region: singapore`, `branch: develop`, `autoDeployTrigger: checksPass`, `healthCheckPath: /health`, `buildCommand: npm ci --include=dev && npm run build`, and `startCommand: npm start`. `--include=dev` is needed because Vite is a dev dependency.
 
 - [ ] **Step 3: Update the docs**
 
