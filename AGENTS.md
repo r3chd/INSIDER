@@ -8,7 +8,8 @@ A real-time multiplayer browser game: our own take on the party game Insider. Pl
 by link, ask questions to find a secret word, then vote on who secretly knew it all along.
 
 **We are rewriting it from scratch on `develop`.** Read [`docs/design.md`](docs/design.md) before
-making changes. It holds the rules, architecture, and build order.
+making changes. It holds the rules, architecture, and build order. Then read
+[`docs/handoff.md`](docs/handoff.md) for where things stand and what comes next.
 
 ## Current state
 
@@ -39,11 +40,19 @@ You need Node 26. With nvm, run `nvm install` (then `nvm use` in each new termin
 | Path | Contents |
 |---|---|
 | `docs/design.md` | The approved design. Update it when a decision changes |
+| `docs/handoff.md` | Where things stand now, and what the next phase needs to know |
+| `docs/journey.md` | The project's story in words and pictures. Images go in `docs/journey/` |
 | `docs/plans/` | Implementation plans, named `YYYY-MM-DD-<topic>.md` |
 | `docs/designs/` | Designs for later features, named `YYYY-MM-DD-<topic>.md` |
 | `docs/legacy/` | Designs and plans for the old version. Reference only |
 
 Don't put shared documents in folders named after a particular tool.
+
+**At the end of every phase**, before starting the next:
+
+1. Add a section to `docs/journey.md`: screenshots of what changed, and the software and interface
+   decisions with their reasons. Take screenshots as you go, because old screens are hard to recover.
+2. Rewrite `docs/handoff.md` for the next phase, so it can start in a new session.
 
 ## Architecture rules
 

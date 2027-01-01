@@ -1,0 +1,74 @@
+# Handoff
+
+What the next person or AI session needs to know before starting. Rewrite this file at the end of
+each phase. It describes the present, and [`journey.md`](journey.md) holds the history.
+
+**Last updated:** 2027-01-01, at the end of phase 1.
+
+## Read first
+
+1. [`AGENTS.md`](../AGENTS.md): commands, architecture rules, and Git workflow
+2. [`design.md`](design.md): the game's rules, architecture, and build order
+3. This file
+
+## Where things stand
+
+| Phase | Status | Target |
+|---|---|---|
+| 1. Setup | Built and reviewed. **Not online yet**, see below | 4 January |
+| 2. Design | Screen drafts started | 7 January |
+| 3. Rooms | Not started. Can overlap with phase 2 | 10 January |
+| 4. Core game | Not started | 14 January, playable |
+| 5. The Tape | Not started | 20 January |
+| 6. Release | Not started | 24 January |
+
+If time runs short, The Tape moves to after the release. Tests and reconnection don't.
+
+## Finish phase 1
+
+- [ ] Open a PR from `feat/deploy` into **`develop`**, not `main`, and merge it once CI passes.
+- [ ] On Render, choose **New > Blueprint**, pick this repository and the `develop` branch. It should
+      show one free service named `party-game` in Singapore. The region can't be changed later.
+- [ ] In the deploy log, check that Node is version 26.
+- [ ] Open the live address on a laptop, and on a phone using mobile data. Both should say "Connected".
+- [ ] Add the address to `README.md`. Merging that PR also proves that automatic deploys work.
+- [ ] In the same PR, tick off the phase 1 plan and remove its line asking for one approval.
+
+## Phase 2: design
+
+Done when both of us have approved the look and the basic components exist in `client/`.
+
+1. Agree on the screen drafts, and on a name for the game. The drafts stay outside the repository until
+   then. Once approved, they go in `docs/designs/`.
+2. Write down the colours, type, spacing, and component list in `docs/designs/`.
+3. Build the basic components in React and Tailwind: button, panel, card, text field, timer.
+
+**Already decided**
+
+- Clean pixel art with CRT effects, mixing the physical game's cards with the feel of Balatro.
+- Animations come later, but should be smooth and clean.
+- Draw our own symbols and card backs. Don't copy Insider's or Balatro's artwork.
+- CRT effects stay light behind text. Save the strong ones for titles and reveals.
+- The fixed requirements in section 8 of the design doc: phones first, keyboard use, readable
+  contrast, never colour alone, and reduced motion.
+
+**Inspiration.** Only links, because the images belong to other people and this repository is public.
+
+| Source | What we take from it |
+|---|---|
+| [Insider by Oink Games](https://oinkgames.com/de/games/analog/insider/) | Few colours, black role cards with one bold symbol, patterned card backs, an hourglass |
+| [Balatro](https://www.polygon.com/reviews/24084564/balatro-review-poker-game-deck-building-roguelite) | Chunky pixel type and panels, cards as the main objects, a swirling background |
+| [CRT Display FX](https://www.instagram.com/p/DUyWfLfAEjl/) | Glowing pixel titles with a slight curve and colour shift |
+| [Red and blue swirl](https://www.pinterest.com/pin/1058557087442283057/) | Colour and movement for the background |
+
+## Keep in mind for phase 3
+
+- Render runs the old and new servers together for about a minute during a deploy. Friends joining in
+  that minute could land on different servers, so rooms need a plan for it.
+- No test covers losing a connection that was already open. Add one with the reconnect work.
+
+## Easy to trip over
+
+- PRs 1 to 3 went into `main` by mistake. Always check that the base is `develop`.
+- `npm run lint` fails if an old `.next/` folder is still in your clone. Delete the folder.
+- `npm test` needs Node 26. Run `nvm use` in each new terminal.
