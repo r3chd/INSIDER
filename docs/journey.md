@@ -225,11 +225,40 @@ dots, and the sound waves beside each question. The cassette is an outline, a la
 Players are now 16 by 16 pixels in at most three colours, which is small enough for us to draw them
 ourselves, so the draft includes a drawing tool that shows our own players on every screen.
 
+![Four screens: a cassette with a digital display and eyes for reels, a canvas for drawing yourself, asking a question, and voting](journey/2027-01-draft-6.png)
+
+*Sixth draft, 1 January 2027: a digital tape, and players who draw themselves.*
+
+The drawing tool turned out to be more fun than any set of characters we could pick, so it became part of
+the game. Everyone draws themselves before the lobby, over a grey figure that shows where a person could
+go. The cassette had become too plain, so the sixth draft compares four new ones with a proper display.
+The word "Questions" on its label is now a small red light that says "Ask" or "Vote".
+
+![Four screens: the title screen with a digital, a see-through and a slim cassette, each with eyeballs for reels, and the Insider's role card](journey/2027-01-draft-7.png)
+
+*Seventh draft, 1 January 2027: the last three tapes, and eyes that look like eyes.*
+
+Three tapes were left, and each had one thing wrong with it. Digital was dull, so its screen now shows the
+round as a sound wave. See-through didn't look see-through, so you can now see its chip, cable, and rollers
+behind the plastic. Slim looked lost on the title screen, so it has a full-size version there. The
+Insider's keyhole symbol looked like an exclamation mark, so this draft tries an eyeball and three other
+spy symbols instead.
+
+![Four screens: the title screen with a simpler see-through cassette, the Insider's card with an eyeball, asking a question, and voting](journey/2027-01-draft-8.png)
+
+*Eighth draft, 1 January 2027: one see-through tape.*
+
+See-through won because it has real tape inside it, which gives us something to animate: one reel empties,
+the other fills, and the smaller reel turns faster. The eighth draft removes the parts that didn't help,
+such as the screws, the inner frame, and the rings around the reels. It also has the first movement test,
+which runs a five-minute round in twelve seconds.
+
 **Interface decisions so far**
 
 - **Black, white, and red only,** so that it appeals to a broad audience.
 - **Blackout,** the white on black look, as the base.
-- **No animal characters, and no detailed portraits.** Plain figures, eyes, shapes, letters, and our own
-  drawings are being compared.
-- **The tape as the theme,** drawn with as few shapes as possible.
+- **Players draw themselves,** in 16 by 16 pixels. Anyone who skips it gets a plain figure with their
+  initial.
+- **A see-through tape as the theme and the timer,** drawn with as few shapes as possible.
+- **An eyeball for the Insider,** for now.
 - **A light CRT effect,** chosen over none and strong.
