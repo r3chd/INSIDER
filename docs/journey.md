@@ -178,3 +178,28 @@ as well, before it can be merged.
 
 **Still open when this was written:** the settings for putting the app online were ready, but it had
 not been deployed yet.
+
+### Phase 2: design (in progress)
+
+Before writing any game code, we are drawing every screen.
+
+![Four blue and red pixel screens: home, asking, voting, and the Insider caught, with animal characters](journey/2027-01-draft-1.png)
+
+*First draft, 1 January 2027.*
+
+The first draft leaned on Balatro: a swirling blue table, orange-red and gold, chunky buttons, and
+animal characters. It was a good start, but the colours were too close to Balatro's, and the animals
+made a game about careful questions look like a children's game.
+
+![Three looks side by side: white on black, black on red, and black on white, each with a home and a voting screen](journey/2027-01-draft-2.png)
+
+*Second draft, 1 January 2027: Blackout, Red box, and Print.*
+
+The second draft went back to what we like about the physical Insider: black, white, one red, and one
+plain symbol per card. Pixel art and a light CRT effect make it ours.
+
+**Interface decisions so far**
+
+- **Black, white, and red only,** so that it appeals to a broad audience.
+- **No animal characters.** Silhouettes, shapes, and initials are being compared.
+- **A light CRT effect,** chosen over none and strong.

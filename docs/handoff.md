@@ -45,7 +45,9 @@ Done when both of us have approved the look and the basic components exist in `c
 
 **Already decided**
 
-- Clean pixel art with CRT effects, mixing the physical game's cards with the feel of Balatro.
+- Clean pixel art with a light CRT effect, in black, white, and red only, with minimal symbols. It should
+  appeal to a broad audience, so nothing childish. Take the pixel and CRT feel from Balatro, not its
+  colours.
 - Animations come later, but should be smooth and clean.
 - Draw our own symbols and card backs. Don't copy Insider's or Balatro's artwork.
 - CRT effects stay light behind text. Save the strong ones for titles and reveals.
@@ -57,9 +59,8 @@ Done when both of us have approved the look and the basic components exist in `c
 | Source | What we take from it |
 |---|---|
 | [Insider by Oink Games](https://oinkgames.com/de/games/analog/insider/) | Few colours, black role cards with one bold symbol, patterned card backs, an hourglass |
-| [Balatro](https://www.polygon.com/reviews/24084564/balatro-review-poker-game-deck-building-roguelite) | Chunky pixel type and panels, cards as the main objects, a swirling background |
+| [Balatro](https://www.polygon.com/reviews/24084564/balatro-review-poker-game-deck-building-roguelite) | Chunky pixel type and panels, cards as the main objects. Not its colours or swirl |
 | [CRT Display FX](https://www.instagram.com/p/DUyWfLfAEjl/) | Glowing pixel titles with a slight curve and colour shift |
-| [Red and blue swirl](https://www.pinterest.com/pin/1058557087442283057/) | Colour and movement for the background |
 
 ## Keep in mind for phase 3
 
