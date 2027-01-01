@@ -27,6 +27,7 @@ You need Node 26. With nvm, run `nvm install` (then `nvm use` in each new termin
 |---|---|
 | `npm run dev` | Runs the server and client, and reloads on changes. Open `http://localhost:5173` |
 | `npm test` | Unit and server tests |
+| `npm run test:e2e` | Browser tests, on port 3100. Run `npx playwright install chromium` once first |
 | `npm run typecheck` | Type checks everything |
 | `npm run lint` | ESLint, plus a formatting check |
 | `npm run format` | Fixes formatting |
