@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node ESM (`"type": "module"`), classes with `#private` fields, Socket.IO, Next.js App Router (React) for the client, `node --test` for tests.
 
-**Spec:** `docs/superpowers/specs/2026-07-30-disconnect-handling-design.md`
+**Spec:** `docs/legacy/2026-07-30-disconnect-handling-design.md`
 
 **Branch:** `disconnect-round-reactions` (already created; spec committed as `b101912`)
 
