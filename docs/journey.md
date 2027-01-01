@@ -198,8 +198,38 @@ made a game about careful questions look like a children's game.
 The second draft went back to what we like about the physical Insider: black, white, one red, and one
 plain symbol per card. Pixel art and a light CRT effect make it ours.
 
+![Three designs with the same layout: red walls, white on black, and black on red, each asking a question and catching the Insider](journey/2027-01-draft-3.png)
+
+*Third draft, 1 January 2027: Red walls, Blackout, and Red box, all in our own layout.*
+
+Blackout and Red box were the favourites. The third draft puts them into a layout we had sketched long
+before the rewrite: a centre column between two walls, two rows of four player cards, one action bar
+along the bottom, and a timer running down the side. It also adds a third design, Red walls, which mixes
+the two and turns the walls themselves into the timer.
+
+![Four screens in black, white and red: a cassette with eyes for reels, questions on a strip of tape, a line-up of suspects, and a booking photo of the Insider](journey/2027-01-draft-4.png)
+
+*Fourth draft, 1 January 2027: Blackout, built around the tape.*
+
+We went back to Blackout from the second draft. It was the best of them, but it was mostly thin outlined
+boxes. In the fourth draft, the parts of the game look like real things. The timer is a cassette whose
+tape winds from one reel to the other. Questions are recorded on the strip of tape that comes out of it.
+Players stand in a line-up, buttons are tape deck keys, and the Insider gets a booking photo.
+
+![Four simpler screens: an outlined cassette with two reels, a list of questions, plain white figures, and the Insider caught](journey/2027-01-draft-5.png)
+
+*Fifth draft, 1 January 2027: Blackout, simplified.*
+
+The tape idea worked, but the drawings had too much in them. The fifth draft takes out the shading, the
+dots, and the sound waves beside each question. The cassette is an outline, a label, and two reels.
+Players are now 16 by 16 pixels in at most three colours, which is small enough for us to draw them
+ourselves, so the draft includes a drawing tool that shows our own players on every screen.
+
 **Interface decisions so far**
 
 - **Black, white, and red only,** so that it appeals to a broad audience.
-- **No animal characters.** Silhouettes, shapes, and initials are being compared.
+- **Blackout,** the white on black look, as the base.
+- **No animal characters, and no detailed portraits.** Plain figures, eyes, shapes, letters, and our own
+  drawings are being compared.
+- **The tape as the theme,** drawn with as few shapes as possible.
 - **A light CRT effect,** chosen over none and strong.

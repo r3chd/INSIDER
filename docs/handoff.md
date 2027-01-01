@@ -48,6 +48,11 @@ Done when both of us have approved the look and the basic components exist in `c
 - Clean pixel art with a light CRT effect, in black, white, and red only, with minimal symbols. It should
   appeal to a broad audience, so nothing childish. Take the pixel and CRT feel from Balatro, not its
   colours.
+- Blackout (white on black) is the base, using the second draft's layout, not the one from our own sketch.
+- It is built around a tape: a cassette as the timer, and questions on a strip of tape. The fifth draft
+  simplifies it to flat shapes, and is waiting for approval. The font and how players are shown are still
+  open.
+- Players are 16 by 16 pixels in white, black, and red. We want to draw the final ones ourselves.
 - Animations come later, but should be smooth and clean.
 - Draw our own symbols and card backs. Don't copy Insider's or Balatro's artwork.
 - CRT effects stay light behind text. Save the strong ones for titles and reveals.
