@@ -12,11 +12,26 @@ making changes. It holds the rules, architecture, and build order.
 
 ## Current state
 
-The old Next.js version has been cleared, and the rewrite's code does not exist yet. The old code is
-at the tag `v1-legacy`, and stays on `main` until launch. Use it for reference only: don't copy its
-structure. `shared/words.txt` is the word list carried over from it.
+The app is an empty page that shows whether it is connected to the server. There are no rooms or game
+rules yet. The old Next.js version is at the tag `v1-legacy`, and stays on `main` until launch. Use it
+for reference only: don't copy its structure. `shared/words.txt` is the word list carried over from it.
 
-Update this section, and add the setup and test commands, as the new code lands.
+Update this section as new features land.
+
+## Setup and commands
+
+You need Node 26. With nvm, run `nvm install` (then `nvm use` in each new terminal). Then run
+`npm install`.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the server and client, and reloads on changes. Open `http://localhost:5173` |
+| `npm test` | Unit and server tests |
+| `npm run typecheck` | Type checks everything |
+| `npm run lint` | ESLint, plus a formatting check |
+| `npm run format` | Fixes formatting |
+| `npm run build` | Builds the client |
+| `npm start` | Serves the built client and the game on port 3000, or on `PORT` if set |
 
 ## Where documents go
 
@@ -39,6 +54,8 @@ The stack is TypeScript, React + Vite, Tailwind, Node + Socket.IO, Zod, Vitest, 
 - **Never send raw game state to a client.** Secrets are filtered only in `viewFor`.
 - Identify players from their connection, never from an ID or room code sent with a game action.
 - Validate every incoming message with Zod.
+- Node runs the server's TypeScript directly, with no build step. End relative imports in `.ts`, and
+  don't use `enum`, `namespace`, or constructor parameter properties.
 
 ## Git workflow
 
