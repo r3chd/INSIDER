@@ -13,8 +13,8 @@ making changes. It holds the rules, architecture, and build order.
 ## Current state
 
 The app is an empty page that shows whether it is connected to the server. There are no rooms or game
-rules yet. The old Next.js version is at the tag `v1-legacy`, and stays on `main` until launch. Use it
-for reference only: don't copy its structure. `shared/words.txt` is the word list carried over from it.
+rules yet. The old Next.js version is at the tag `v1-legacy`. Use it for reference only: don't copy its
+structure. `shared/words.txt` is the word list carried over from it.
 
 Update this section as new features land.
 
@@ -60,9 +60,10 @@ The stack is TypeScript, React + Vite, Tailwind, Node + Socket.IO, Zod, Vitest, 
 
 ## Git workflow
 
-- `main`: the old version until launch, then live releases.
-- `develop`: the rewrite. It must always run.
+- `main`: live releases, starting at launch. Don't target it with PRs before then.
+- `develop`: the rewrite, and the default branch. It must always run. Merging to it deploys to Render
+  once CI passes (see `render.yaml`), and **a deploy ends any game in progress**.
 - `feat/<topic>` and `fix/<topic>`: branch from `develop` and merge back by PR.
-- Every PR needs a review from the other person and passing CI. Don't push directly to `main` or
-  `develop`.
+- Every PR needs passing CI. Review by the other person is welcome but not required, so neither of us
+  blocks the other. Don't push directly to `main` or `develop`.
 - Keep each PR to one logical change, with tests for any change to the rules.

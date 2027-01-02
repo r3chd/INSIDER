@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: party-game
+    runtime: node
+    plan: free # Sleeps after 15 idle minutes. Move to a paid plan before release.
+    region: singapore # Can't be changed later without recreating the service.
+    branch: develop
+    autoDeployTrigger: checksPass
+    # Vite is a dev dependency, so the build needs --include=dev.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health

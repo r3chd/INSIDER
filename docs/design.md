@@ -152,12 +152,11 @@ and flicker or movement in them turns off with reduced motion.
 
 ## 10. Git workflow
 
-- `main` keeps the old version until launch, then holds live releases. The old version is tagged
-  `v1-legacy`.
+- `main` holds live releases, starting at launch. The old version is tagged `v1-legacy`.
 - `develop` branches from `main`. The old code is cleared there in one commit, keeping the word list,
   `docs/`, `AGENTS.md`, and `CLAUDE.md`.
-- `feat/*` and `fix/*` branches merge into `develop` by PR, with a review from the other person and
-  passing CI. Nobody pushes directly to `main` or `develop`.
+- `feat/*` and `fix/*` branches merge into `develop` by PR, with passing CI. Review by the other
+  person is optional, so we can each work at our own pace. Nobody pushes directly to `main` or `develop`.
 
 ## 11. Build order
 
@@ -167,12 +166,18 @@ and flicker or movement in them turns off with reduced motion.
 4. **Core game:** a full round with typed questions and the live question log.
 5. **The Tape:** the log in the vote screen, then a playtest to choose the Drift or the Decoy.
    The call option can be added any time after this.
-6. **Release:** polish, real-device testing, then merge `develop` into `main`.
+6. **Release:** polish, real-device testing, move to a paid Render plan, then merge `develop` into
+   `main` and deploy from `main`.
 
 Phases 2 and 3 can run in parallel. Each phase is split into small PRs.
 
-## 12. Still to settle
+## 12. Hosting
+
+Render runs the game as one Node server in Singapore, its closest region to Oceania. The settings are
+in `render.yaml`. The free plan sleeps after 15 idle minutes and takes about a minute to wake, so we
+move to the smallest paid plan (`0.5c-512mb`) before release.
+
+## 13. Still to settle
 
 - **Name and detailed visual design:** in phase 2.
-- **Hosting:** in phase 1. It needs one always-on Node server with WebSocket support.
 - **Word list:** the current list has only about 26 words. We need a few hundred before release.
