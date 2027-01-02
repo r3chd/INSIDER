@@ -3,7 +3,7 @@
 What the next person or AI session needs to know before starting. Rewrite this file at the end of
 each phase. It describes the present, and [`journey.md`](journey.md) holds the history.
 
-**Last updated:** 2027-01-01, at the end of phase 1.
+**Last updated:** 2027-01-02, during phase 2.
 
 ## Read first
 
@@ -45,13 +45,15 @@ Done when both of us have approved the look and the basic components exist in `c
 
 **Already decided**
 
+- The first release uses the Insider rules in section 3 of the design doc. A different set of rules,
+  [Doctored Tape](designs/2027-01-02-doctored-tape.md), is saved for later. Don't build it yet.
 - Clean pixel art with a light CRT effect, in black, white, and red only, with minimal symbols. It should
   appeal to a broad audience, so nothing childish. Take the pixel and CRT feel from Balatro, not its
   colours.
 - Blackout (white on black) is the base, using the second draft's layout, not the one from our own sketch.
 - It is built around a tape: a cassette as the timer, and questions on a strip of tape. The cassette is
   see-through, with a digital display, and its tape winds from one reel to the other as time runs out.
-  Keep it minimal. The eighth draft has the simplified version, and is waiting for approval.
+  Keep it minimal. The eighth draft has the simplified version.
 - The Insider's symbol is an eyeball, for now.
 - The fonts are Jersey 20 for titles and IBM Plex Mono for text **(proposed)**. Jersey 10 with VT323 was
   the other choice.

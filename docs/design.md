@@ -99,6 +99,9 @@ during the vote so players argue over evidence. It is the same list the question
 The **Drift** (the word changes midway) and the **Decoy** (a player with a wrong word who thinks
 they are the Insider) come after a playtest of the core game. Each gets its own short design.
 
+**Doctored Tape** is a fuller change to the rules, [saved for later](designs/2027-01-02-doctored-tape.md).
+The first release keeps the Insider rules in section 3.
+
 ## 5. Architecture
 
 ```
