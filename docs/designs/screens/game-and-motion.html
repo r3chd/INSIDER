@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tape motion drafts</title>
+<meta name="claude:search" content="Playable motion study for a pixel-art social deduction word game in black, white and red. A computer or phone screen runs a whole round, from title to lobby, role, questions, vote and reveal, with switchable transitions for seven moments, slow motion and a reduced motion preview. Animation prototype, UI transition demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Jersey+20&display=swap" rel="stylesheet">
+<style>
+:root{--k:#0a0a0b;--w:#f4f4f2;--r:#dd2c1c;--m:#8a8a8d;--d:#3a3a3e;--pw:#f4f4f2;--pk:#0a0a0b;--pr:#dd2c1c;--h:"Jersey 20",monospace;--hw:400;--z:1.05;--lh:.78;--mask:none;--f:"IBM Plex Mono",monospace;--bw:500;--b:.7;--q:.9052}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#19191b;color:var(--w);font:500 16px/1.45 "IBM Plex Mono",ui-monospace,monospace;overflow-x:clip}
+h1,h2,h3,p,ol{margin:0;padding:0;font-weight:400}ol{list-style:none}
+canvas,svg{display:block;image-rendering:pixelated;flex:none;max-width:100%}svg{shape-rendering:crispEdges}
+:focus-visible{outline:3px solid #6aa8ff;outline-offset:3px}
+.s{font:var(--bw) calc(24px*var(--b))/1.2 var(--f);font-variant-ligatures:none}
+/* screen */
+.s{position:relative;height:800px;width:100%;overflow:hidden;background:var(--k);color:var(--w);isolation:isolate;container-type:inline-size;--bg:var(--k);--fg:var(--w)}
+.s::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(#000 0 1px,#0000 1px 3px);opacity:.17}
+.s::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(#0000 75%,#000);opacity:.45}
+.c{height:100%;padding:16px;display:flex;flex-direction:column;gap:14px}
+.grow{flex:1;min-height:0}.mid{margin-block:auto}.row{display:flex;gap:12px;align-items:center}.sp{justify-content:space-between}.st{display:grid;gap:12px}.g1{flex:1}.ctr{text-align:center}
+.t{font:var(--hw) calc(var(--x)*var(--z)*min(1px,100cqw/390))/var(--lh) var(--h);white-space:nowrap;text-shadow:-2px 0 #ff2a1a55,2px 0 #19b4ff44;-webkit-mask:var(--mask);mask:var(--mask)}
+@container(max-width:345px){.row .bk{font-size:calc(18px*var(--b))}.row .bk canvas{width:52px}.key{padding-inline:8px;gap:7px}.a{padding-inline:5px}.cas{width:186px}}
+.h{font:var(--hw) calc(34px*var(--q))/1 var(--h)}.dim{color:#b4b4b6}
+.red{--pr:#0a0a0b;--bg:#e6321f;--fg:#0a0a0b;background:var(--bg);color:var(--fg)}.red .t{text-shadow:none}
+/* keys of a tape deck */
+.key{--c:#2c2c30;--u:#000;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:4px 14px 10px;border:0;margin:0;max-width:none;font:var(--hw) calc(31px*var(--q))/1 var(--h);color:var(--w);cursor:pointer;background:var(--c);box-shadow:inset 0 -6px 0 var(--u);white-space:nowrap}
+.key:active,.key.in{padding:7px 14px;box-shadow:none}
+.key.wh{--c:var(--w);--u:#a3a3a5;color:var(--k)}.key.rd{--c:var(--r);--u:#8c170b;color:#fff}.key[disabled]{opacity:.5}
+.dot{width:16px;height:16px;background:currentColor;clip-path:polygon(25% 0,75% 0,75% 12%,88% 12%,88% 25%,100% 25%,100% 75%,88% 75%,88% 88%,75% 88%,75% 100%,25% 100%,25% 88%,12% 88%,12% 75%,0 75%,0 25%,12% 25%,12% 12%,25% 12%)}
+label{display:block}label>span{display:block;margin-bottom:4px}
+input{width:100%;height:50px;border:0;border-bottom:4px solid var(--w);background:#1e1e21;color:var(--w);font:var(--bw) calc(26px*var(--b)) var(--f);padding:0 12px}input::placeholder{color:#a5a5a8}
+/* cassette: a simple drawing with live writing on it */
+.cas{position:relative;width:248px;max-width:100%;container-type:inline-size;z-index:2;flex:0 1 auto}.cas canvas{width:100%;height:auto}.cas div{position:absolute;left:11%;right:11%;top:13%;height:33%;display:flex;align-items:center;justify-content:space-between;line-height:1;white-space:nowrap}.cas b{font:var(--hw) calc(19cqw*var(--q))/1 var(--h)}
+.cas span{display:flex;align-items:center;gap:.3em;font:var(--hw) calc(9.5cqw*var(--q))/1 var(--h);text-transform:uppercase;background:var(--r);color:#fff;padding:.16em .36em .2em}.cas .rl{width:9cqw;height:9cqw;color:var(--r);margin-right:2cqw;flex:none}.cas span .dot{width:.42em;height:.42em}
+.cas.clear div{left:10%;right:10%;top:10%;height:23%}.cas.clear b{font-size:calc(16cqw*var(--q))}.cas.clear span{font-size:calc(9cqw*var(--q))}
+/* the strip of tape */
+.rib{position:relative;margin:-18px 0 0;padding-top:18px;background:#161618;overflow:hidden;display:flex;flex-direction:column}
+.rib ol{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}.rib.all ol{justify-content:flex-start;overflow:auto}
+.rib li{position:relative;flex:none;display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:5px 8px 5px 10px;font-size:calc(22px*var(--b));line-height:1.1;min-height:50px}
+.rib small{display:block;font-size:calc(19px*var(--b));color:#bdbdbf}.rib li.f{background:var(--w);color:var(--k);--pw:#0a0a0b;--pk:#f4f4f2}.rib li.f small{color:#444}
+.head{position:relative;height:5px;background:var(--r);flex:none}
+.a{font:var(--hw) calc(24px*var(--q))/1 var(--h);display:flex;align-items:center;gap:6px;padding:4px 8px 5px;border:2px solid currentColor}.a.Yes{background:var(--w);color:var(--k);border-color:var(--w)}.a.Unsure{border-style:dashed}.a.Got{background:var(--r);border-color:var(--r);color:#fff}li.f .a.Yes{background:var(--k);color:var(--w);border-color:var(--k)}
+.vu{height:16px;background:linear-gradient(90deg,#0000 var(--v),#0a0a0bcc 0),repeating-linear-gradient(90deg,var(--w) 0 9px,#0a0a0b 9px 13px)}
+/* line-up */
+.lu{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),1fr);border-bottom:4px solid var(--w)}
+.lu button{position:relative;border:0;background:none;color:inherit;font:var(--bw) calc(24px*var(--b))/1 var(--f);padding:12px 0 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.lu button span{background:var(--k);width:100%;padding:5px 0;text-align:center;min-height:32px}.lu button span small{display:block;font-size:calc(19px*var(--b));color:#bdbdbf}
+.lu button.on{background:var(--w);color:var(--k);--pw:#0a0a0b;--pk:#f4f4f2}.lu button.now span{background:var(--w);color:var(--k)}.lu button.now small{color:#444}.lu button.on span{background:var(--r);color:#fff}.lu button.on small{color:#fff}.lu button[disabled]{cursor:default}.lu button[disabled] svg{opacity:.45}
+.ini{font:var(--hw) calc(9.5px*var(--q)) var(--h);text-anchor:middle}.free{display:grid;place-items:center;width:64px;height:64px;border:2px dashed #77777a;color:#b4b4b6}
+/* words as cassette spines on a shelf */
+.spine{display:grid;grid-template-columns:54px 1fr auto;align-items:center;width:calc(100% - 22px);min-height:96px;border:3px solid var(--m);background:#1b1b1e;color:var(--w);font:inherit;padding:0 12px 0 0;text-align:left;cursor:pointer;gap:12px;margin-bottom:-3px}.spine i{align-self:stretch;display:grid;place-items:center;font:var(--hw) calc(40px*var(--q))/1 var(--h);border-right:3px solid var(--m)}
+.spine b{font:var(--hw) calc(44px*var(--q))/1 var(--h)}.spine[aria-pressed=true]{translate:22px 0;background:var(--w);color:var(--k);border-color:var(--w)}.spine[aria-pressed=true] i{background:var(--r);color:#fff;border-color:var(--r)}
+.card{position:relative;width:250px;background:#000;border:4px solid var(--w);outline:2px solid #000;padding:10px 10px 16px;margin:auto;text-align:center}.card svg{margin:20px auto 22px}.card p{margin:8px 4px 0;font-size:calc(23px*var(--b));line-height:1.05}.card .t{mask:none;-webkit-mask:none;font-size:calc(50px*var(--z));margin-top:12px}
+.bk{display:block;flex:none;white-space:nowrap;border:0;background:none;padding:0;color:inherit;font:var(--bw) calc(20px*var(--b))/1 var(--f);cursor:pointer}.bk canvas{width:70px;margin-inline:auto;height:auto;border:3px solid var(--w);margin-bottom:6px}
+.dymo{display:inline-block;background:var(--w);color:var(--k);padding:4px 14px;font:var(--hw) calc(50px*var(--q))/1 var(--h);border-block:4px solid #b5b5b7}
+.mug{position:relative;flex:1;min-height:0;margin:0 -16px;background:repeating-linear-gradient(#0000 0 37px,var(--ln,#55555a) 37px 40px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden}.mug>svg{margin-bottom:74px}.mug .pla{position:absolute;bottom:14px;background:var(--w);color:var(--k);border:4px solid var(--k);padding:8px 22px 6px;text-align:center;min-width:244px}.mug .ht{position:absolute;left:14px;top:0;font:var(--bw) calc(22px*var(--b))/40px var(--f)}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font-size:calc(21px*var(--b));line-height:1}.four>div{display:grid;justify-items:center;gap:4px}
+.bleed{margin:-16px -16px 0;width:calc(100% + 32px);max-width:none;height:auto}
+.wide .cas{width:320px;margin:auto}.wide{padding:14px 0 0}
+/* page */
+.page{max-width:1120px;margin:auto;padding:24px max(3vw,16px);display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:16px 52px;align-items:start}
+.page .s{grid-row:1/span 2;height:clamp(700px,100svh - 48px,800px);touch-action:manipulation}
+h1{font:400 clamp(40px,5vw,60px)/.95 var(--h)}h2{font:400 28px/1 var(--h);margin:24px 0 10px}
+.ctl button{font:400 24px/1 var(--h);color:var(--w);background:#2c2c30;border:0;min-height:44px;padding:6px 14px;cursor:pointer}
+.ctl button:hover{background:#3a3a3e}.ctl button[aria-pressed=true]{background:var(--w);color:var(--k)}.ctl button.rd{background:var(--r)}
+.opts{display:flex;flex-wrap:wrap;gap:4px}.why{margin-top:14px;max-width:56ch;min-height:6em}.why b{display:block;font:400 30px/1.1 var(--h)}
+.ctl label{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.ctl label input{width:20px;height:20px;accent-color:var(--r);margin:0;padding:0}
+.bar{display:flex;gap:4px;margin-top:20px}.note{color:#b4b4b6;font-size:14px;margin-top:22px;max-width:60ch}
+@media(max-width:800px){.page{grid-template-columns:minmax(0,1fr);justify-items:center;padding-bottom:88px}.page>*{width:100%;max-width:560px}.page .s{grid-row:auto;max-width:390px;order:2}.b2{order:3}.why{min-height:7.5em}.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#19191b;justify-content:center;box-shadow:0 -2px 0 #3a3a3e}}
+/* the demo page with the computer layout */
+.page.dk{display:flex;flex-wrap:wrap;gap:12px 20px;max-width:1500px;padding-block:16px 48px;justify-content:center}.dk .b1{display:contents}.dk h1{font-size:44px;flex:1;align-self:center;text-align:left}.dk .b1 h2{display:none}.dk .b1>*{margin:0!important}
+.dk .ctl button{font-size:21px;padding:6px 11px}.dk #lay{order:0}.dk #mom{order:1;flex:1 0 100%}.dk #ver{order:2;flex:1 1 calc(100% - 270px)}.dk .bar{order:2}.dk .s{order:3}.dk .why{order:4;flex:1 1 420px;min-height:0;max-width:64ch;align-self:flex-start}.dk .b2{order:5;flex:1 1 380px}.dk #intro{display:none}
+.page.dk .s{flex:none;width:1220px;max-width:none;height:700px;transform:scale(var(--sc));transform-origin:0 0;margin:0 calc(1220px*(var(--sc) - 1)) calc(700px*(var(--sc) - 1)) 0}
+/* the game on a computer */
+.desk .c{display:grid;grid-template-columns:372px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:32px;padding:22px}.desk .col{display:flex;flex-direction:column;gap:18px;min-height:0}.desk .col:has(>.rib){gap:0}.desk .cas{width:372px}
+.desk .lu{flex:1;min-height:0}.desk .lu button{font-size:21px}.desk .lu button small{font-size:16px}.desk .mid{width:100%}.desk .bk{font-size:16.8px}.desk .lu .fig{width:auto}
+.desk .ti{grid-template-columns:minmax(0,1fr) 430px;gap:56px;padding:44px 52px}.desk .ti .col{justify-content:center;gap:30px}.desk .ti .cas{width:100%}
+.desk .flip{width:340px}.desk .flip .dn canvas{width:170px}.desk .card svg{width:210px;height:210px}.desk .card .t{font-size:76px;margin-top:20px}.desk .card p{font-size:20px;line-height:1.2;margin-top:14px}
+.desk .one{grid-template-columns:minmax(0,1fr)}.desk .bleed{margin:-22px -22px 0;width:calc(100% + 44px)}
+.desk .ca{grid-template-columns:500px minmax(0,1fr);gap:44px}.desk .ca .col{justify-content:space-between}.desk .mug{margin:-22px 0 -22px -22px}.desk .pla{min-width:300px;font-size:20px}.desk .four{font-size:16px}.desk .ca .col:last-child{padding:26px 12px 0 0}
+.desk #q{height:60px;font-size:22px}.desk .ask{min-height:132px}.desk .key{min-height:60px}
+.lu.tn .fig{margin-bottom:12px}.lu.tn button{z-index:1}.lu.tn button span{background:none!important}.lu.tn .pick{top:auto;height:48px}.lu.tn .pick::after{display:none}
+.lu.mv button span{background:none}
+/* motion layers */
+.c{position:absolute;inset:0}.c>*{position:relative}.c>.bg{position:absolute;inset:0;background:var(--bg)}.c.red{background:none}
+.fly{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;perspective:900px}.fly>div{position:absolute;transform-origin:0 0}.fly>div>*{position:absolute!important;left:0;top:0;margin:0!important;max-width:none;transform-origin:0 0}
+.fly small{display:block;font-size:13.3px;color:#bdbdbf}
+.ph{position:absolute;left:0;right:0;top:0;height:5px;background:var(--r);z-index:4;pointer-events:none}
+.lids{position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:4;pointer-events:none}
+.c[inert]{pointer-events:none}
+.flip{position:relative;width:250px;margin:auto;transform-style:preserve-3d}.flip>*{backface-visibility:hidden;-webkit-backface-visibility:hidden}.flip .dn{position:absolute;inset:0;width:auto;transform:rotateY(180deg);display:grid;place-items:center}.flip .dn canvas{width:120px}
+.hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lu .pick{position:absolute;left:0;top:0;bottom:0;background:var(--w);width:calc(100%/var(--n,4))}.lu .pick::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--ph,46px);background:var(--r)}
+.lu.v button{z-index:1;transition:--pw .2s}.lu.v button.on,.lu.v button.on span{background:none}.lu button .fig{overflow:hidden;display:block;background:none;padding:0;min-height:0;width:auto}.lu.v button span:not(.fig){background:none}
+.ask{display:grid;gap:12px;min-height:170px;align-content:end}.think{display:inline-flex;gap:5px}.think i{width:8px;height:8px;background:var(--m)}
+.letters span{display:inline-block}
+</style></head><body>
+<div class="page">
+<div class="ctl b1"><h1>One piece of tape</h1><div class="opts" id="lay" role="group" aria-label="Layout" style="margin-top:16px"></div><p id="intro" style="margin-top:12px;max-width:56ch">One reel of tape goes all the way round a game. When a transition uses tape, the cassette runs down, and when the tape comes back, it fills up again. Pick a moment, or press Play all to follow it through a whole round.</p>
+<div class="opts" id="mom" role="group" aria-label="Moment" style="margin-top:20px"></div><h2>Version</h2><div class="opts" id="ver" role="group" aria-label="Version"></div><div class="why" id="why" aria-live="polite"></div>
+<div class="bar"><button id="replay">Replay</button><button id="next">Next</button><button id="all" class="rd">Play all</button></div></div>
+<div class="s" id="s"></div>
+<div class="ctl b2"><h2 style="margin-top:0">Speed</h2><div class="opts" id="speed" role="group" aria-label="Speed"></div>
+<label style="margin-top:12px"><input type="checkbox" id="calm">Reduced motion</label>
+<p class="note">Names, words and the title are samples. The buttons in the game work too. On a computer, the lobby, role, reveal and caught screens are layouts made for this demo.</p></div>
+</div>
+<script>{
+const $=s=>document.querySelector(s),A=Math.abs,H=Math.hypot;
+const K='#0a0a0b',W='#f4f4f2',R='#dd2c1c',M='#8a8a8d',G='#4a4a4f';
+const rnd=n=>{const k=Math.sin(n*12.9898)*43758.5453;return k-Math.floor(k)};
+const grid=f=>Array.from({length:13},(_,j)=>Array.from({length:13},(_,i)=>f(i-6,j-6)?'x':'.').join('')).join('|');
+const art={keyhole:grid((x,y)=>x*x+(y+2)*(y+2)<14||y>0&&y<7&&A(x)<=1+(y>>1)),
+bubble:'.xxxxxxxxxxx.|xxxxxxxxxxxxx|xxxxxxxxxx.xx|xxxxxxxxx..xx|xx.xxxxx..xxx|xx..xxx..xxxx|xxx..x..xxxxx|xxxx...xxxxxx|xxxxx.xxxxxxx|.xxxxxxxxxxx.|..xxx........|..xx.........|..x..........',
+lens:'..xxxxx......|.xxxxxxx.....|xxx...xxx....|xx.....xx....|xx.....xx....|xx.....xx....|xxx...xxx....|.xxxxxxxx....|..xxxxxxxx...|.......xxxx..|........xxxx.|.........xxxx|..........xx.',
+follow:grid((x,y)=>{const f=a=>x-a+A(y)>=0&&x-a+A(y)<3&&A(y)<6;return f(0)||f(6)}),
+Yes:'......xx|.....xxx|x...xxx.|xx.xxx..|xxxxx...|.xxx....|..x.....',No:'xx...xx|xxx.xxx|.xxxxx.|..xxx..|.xxxxx.|xxx.xxx|xx...xx',Unsure:'.xxxx.|xx..xx|....xx|...xx.|..xx..|......|..xx..',Got:'xx.xx|xx.xx|xx.xx|xx.xx|.....|xx.xx|xx.xx'};
+const svg=(s,z,c='')=>{const r=s.split('|'),w=r[0].length,h=r.length,q=Math.max(w,h),X=(q-w)/2,Y=(q-h)/2;let o='';r.forEach((l,y)=>{for(const m of l.matchAll(/x+/g))o+=`M${m.index+X} ${y+Y}h${m[0].length}v1h-${m[0].length}z`});return`<svg class="${c}" aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 ${q} ${q}"><path fill="currentColor" d="${o}"/></svg>`};
+const N=['Ava','Ben','Cleo','Dev','Esme','Finn','Gia','Hugo'];
+/* players: 16x16 squares of w (white), k (black), r (red) and . (empty) */
+art.keyhole=grid((x,y)=>x*x+y*y<43&&!(x*x+(y+2)*(y+2)<6||y>=0&&y<5&&A(x)<=(y>2?1:0)));
+const g15=f=>Array.from({length:15},(_,j)=>Array.from({length:15},(_,i)=>f(i-7,j-7)?'x':'.').join('')).join('|');
+Object.assign(art,{
+ball:g15((x,y)=>{const e=H(x-1,y-1);return H(x,y)<7.5&&!(e<4.3&&!(x>=-1&&x<=0&&y>=-1&&y<=0))}),
+});
+const E='.'.repeat(16),fl=(a,f=E)=>Array.from({length:16},(_,i)=>a[i]||f),F='.....wwwwww.....',C='......wwww......',BD=[E,'....wwwwwwww....','..wwwwwwwwwwww..','.wwwwwwwwwwwwww.','.wwwwwwwwwwwwww.','.wwwwwwwwwwwwww.'];
+const heads=[['.......ww.......',C,'................','.....wwwwww.....','....wwwwwwww....','....w......w....','....w.wwww.w....','....w.wwww.w....','......wwww......','......wwww......'],[E,F,F,F,'..wwwwwwwwwwww..',E,F,F,F,C],[E,F,'....wwwwwwww....','...wwwwwwwwww...','...ww......ww...',...Array(4).fill('...ww.wwww.ww...'),'...ww......ww...'],[E,C,F,'....wwwwwwww....','....wwwwwwww....','....w..ww..w....','....w..ww..w....','....wwwwwwww....',F,C],['....ww.ww.ww....','...wwwwwwwwww...','..wwwwwwwwwwww..','..wwwwwwwwwwww..','..www......www..','..ww.wwwwww.ww..','...w.wwwwww.w...','..ww.wwwwww.ww..',F,C],['.......ww.......',F,'....wwwwwwww....','...www....www...','...ww......ww...','...ww.w..w.ww...','...ww......ww...','...www....www...','....wwwwwwww....',F],[E,'.....wwwww......','....wwwwwww.....','....wwwwwwwwwww.',E,F,F,F,F,C],[E,F,'....wwwwwwww....','....wwwwwwww....','....wwwwwwww....','....wwwwwwww....',E,'...wwwwwwwwww...','....wwwwwwww....',F]];
+const figs=heads.map(h=>[...h,...BD]);
+[[1,3,'.....rrrrrr.....'],[1,7,'.....wkwwkw.....'],[2,8,'...ww.wrrw.ww...'],[4,6,'...w.wkwwkw.w...'],[4,8,'.....wwrrww.....'],[5,11,'....rrrrrrrr....'],[6,1,'.....rrrrr......'],[6,2,'....rrrrrrr.....'],[6,6,'.....wkwwkw.....']].forEach(([i,y,r])=>figs[i][y]=r);
+const guide=[E,F,...Array(5).fill('....wwwwwwww....'),F,C,E,'....wwwwwwww....','..wwwwwwwwwwww..',...Array(4).fill('.wwwwwwwwwwwwww.')],ME=3,blank=fl([]);let me=[...blank];
+const mark=(g,z)=>{const d={w:'',k:'',r:''};g.forEach((l,y)=>{for(const m of l.matchAll(/w+|k+|r+/g))d[m[0][0]]+=`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`});return`<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 16 16">${Object.entries(d).map(([c,p])=>p?`<path fill="var(--p${c})" d="${p}"/>`:'').join('')}</svg>`};
+const edge=g=>g.map((l,y)=>[...l].map((c,x)=>c!=='.'&&[[1,0],[-1,0],[0,-1]].some(([a,b])=>(g[y+b]?.[x+a]??'.')==='.')?'w':'.').join(''));
+let own=figs.map(g=>[...g]);
+let sel="Cleo";
+const P={back(p,w,h){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const d=A(x-w/2+.5),e=y-h/2+.5,r=H(d,e+3);if(e>-2&&e<7&&d<7&&!(d<1&&e>0&&e<4)||e<=-3&&r<5.2&&r>3||e>-3.1&&e<=-2&&d<5.2&&d>3)p(x,y,W)}}};
+const cv=(k,w,h,o={},c='',s='')=>`<canvas class="${c}" style="${s}" data-k="${k}" width="${w}" height="${h}" aria-hidden="true" ${Object.entries(o).map(([a,b])=>b===undefined||b===false?'':`data-${a}="${b===true?1:b}"`).join(' ')}></canvas>`;
+const init=(n,z,c='')=>mark(guide,z).replace('</svg>',`<text class="ini sm" x="8" y="7.4" fill="var(--pk)">${n[0]}</text></svg>`);
+const who=(n,z=32,o={})=>{const i=N.indexOf(n),g=i===ME?me:own[i],e=i===ME&&g.every(r=>r===E);return o.o?mark(edge(e?guide:g),z):o.g?`<i style="--pw:#4a4a4f">${mark(guide,z)}</i>`:e?init(n,z):mark(g,z)},body=who;
+const log=[['Ben','Is it alive?','No'],['Cleo','Would you find it outdoors?','Yes'],['Dev','Is it bigger than a house?','Yes'],['Esme','Is it made by people?','No'],['Ben','Is it a tree?','No'],['Cleo','Is it hot?','Yes'],['Dev','Is it the sun?','No'],['Esme','Can you stand on it?','Unsure'],['Ben','Is it a volcano?','Got']];
+const pic=(n,z=20)=>svg(art[n],z),dot='<i class="dot"></i>';
+const btn=(t,c='',i='',x='')=>`<button class="key ${c}" ${x}>${i}${t}</button>`;
+const t=(s,x)=>`<div class="t" style="--x:${x}">${s}</div>`;
+const ans=a=>`<span class="a ${a}">${pic(a,15)}${a==='Got'?'That’s it':a}</span>`;
+const RC=[['ball','Insider','You know the word. Help them find it without being noticed.'],['bubble','Master','You choose the word, and answer every question.'],['lens','Commoner','Find the word. Then find who already knew it.'],['follow','Follower','You know who the Insider is. Keep them hidden.']];
+const card=([i,n,d],w=250)=>`<div class="card" style="width:${w}px">${svg(art[i],w>200?i==='ball'?150:143:i==='ball'?75:78)}${w>200?t(n,50)+`<p>${d}</p>`:`<div class="h" style="margin-top:10px">${n}</div>`}</div>`;
+
+/* ---------- drawing the cassette: a still shell, plus reels drawn every frame ---------- */
+const rad=(l,a,b)=>Math.sqrt(a*a+(b*b-a*a)*l),reels={v:1,o:0,l:0,r:0,fast:0,blink:0,gx:0,gy:0};
+const px=g=>(x,y,f)=>{g.fillStyle=f;g.fillRect(x,y,1,1)};
+const shell=document.createElement('canvas');shell.width=92;shell.height=62;
+{const p=px(shell.getContext('2d')),w=92,h=62,L='#5d5d64',X=(a,b,c,d,f)=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)p(x,y,f)};
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){const m=Math.min(x,w-1-x),n=Math.min(y,h-1-y),g=x+y*.8;if(m+n>1)p(x,y,m<1||n<1||m+n===2?W:g>38&&g<50?'#2c2c32':'#1b1b20')}
+X(7,5,w-8,20,L);X(8,6,w-9,19,K);for(const k of[-3,2])X(w/2+k,21,w/2+k,30,L);X(w/2-5,31,w/2+4,38,L);X(w/2-3,33,w/2-2,34,W)}
+const drawCas=c=>{const g=c.getContext('2d'),p=px(g),w=92,h=62,y=36,eye=c.dataset.e,a=rad(reels.v*(1-reels.o),7,13.6),b=rad((1-reels.v)*(1-reels.o),7,13.6);g.clearRect(0,0,w,h);g.drawImage(shell,0,0);
+const line=(x0,y0,x1,y1)=>{const n=Math.max(A(x1-x0),A(y1-y0),1);for(let k=0;k<=n;k++)p(Math.round(x0+(x1-x0)*k/n),Math.round(y0+(y1-y0)*k/n),R)};
+const reel=(cx,r,turn)=>{r=Math.round(r-.5)+.5;for(let j=-14;j<=14;j++)for(let i=-14;i<=14;i++){const d=H(i,j);if(d<r)p(cx+i,y+j,G);
+if(eye){if(d<8){const q=H(i-reels.gx,j-1-reels.gy);p(cx+i,y+j,A(j)>8*(1-reels.blink)?G:q<2.64?K:q<4.64?R:W);if(reels.blink<.5&&(i-reels.gx===-1||i-reels.gx===-2)&&(j-reels.gy===0||j-reels.gy===-1))p(cx+i,y+j,W)}}
+else if(d<6)p(cx+i,y+j,d>=4.3||d>2.4&&Math.cos(6*(Math.atan2(j,i)-turn))>.25?W:K)}};
+reel(22,a,reels.l);reel(w-23,b,reels.r);
+if(reels.o<.995){line(22-Math.round(a),y,6,h-9);line(w-23+Math.round(b),y,w-7,h-9);line(8,h-6,w-9,h-6)}
+for(const x of[7,w-8])for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(A(i)+A(j)<4)p(x+i,h-8+j,i||j?W:K)};
+/* the recording of the winning guess: a flat line that fills up, then a red burst */
+const drawBig=(c,q)=>{const g=c.getContext('2d'),p=px(g),w=c.width,h=c.height;g.clearRect(0,0,w,h);for(let x=0;x<w;x++){const u=x/w,hot=u>.68&&u<.84,k=Math.max(0,Math.min(1,q*1.25-u)*4),z=Math.min(1,k);let a=wave(x,w,h);a=Math.max(.6,a*z);if(x%2&&z>0)continue;for(let y=0;y<h;y++)if(A(y-h/2+.5)<a)p(x,y,z===0||hot?R:u>.84?G:W)}};
+
+/* ---------- clock, waiting and the animation helper ---------- */
+const s=$('#s'),mq=matchMedia('(prefers-reduced-motion:reduce)');
+let rate=1,calm=mq.matches,run=0,live=new Set(),flown=new Set(),auto=false;
+const IO='cubic-bezier(.65,0,.2,1)',OUT='cubic-bezier(.16,1,.3,1)',IN='cubic-bezier(.6,0,.9,.4)';
+/* anim: every movement goes through here, so speed, skipping and reduced motion work everywhere */
+const anim=(e,kf,ms,o={})=>{if(calm&&!o.keep)return{finished:Promise.resolve()};const a=e.animate(kf,{duration:ms,easing:OUT,fill:'backwards',...o});a.playbackRate=rate;live.add(a);a.finished.then(()=>live.delete(a),()=>live.delete(a));return a};
+const tween=(ms,f,ease=k=>k)=>new Promise(res=>{if(calm){f(1);return res()}let k=0,t=performance.now(),id=run;const go=n=>{if(id!==run){f(1);return res()}k=Math.min(1,k+(n-t)*rate/ms);t=n;f(ease(k));k<1?requestAnimationFrame(go):res()};f(0);requestAnimationFrame(go)});
+const STOP={};/* thrown inside a script when the viewer moves on */
+const wait=(ms,id)=>new Promise((res,rej)=>setTimeout(()=>id===run?res():rej(STOP),ms/rate));
+const quiet=p=>p.catch(e=>{if(e!==STOP)throw e});
+const inout=k=>k<.5?4*k**3:1-(-2*k+2)**3/2;
+
+/* ---------- the screens, from the eighth draft ---------- */
+const casK=(b,x,w)=>`<div class="cas clear" data-m="cas" ${w?`style="width:${w}px"`:''}><canvas data-cas ${x===undefined?'data-e="1"':''} width="92" height="62" aria-hidden="true"></canvas><div><b>${b}</b>${x===undefined?'<i class="dot rl"></i>':`<span>${x?dot:''}${x||'Room'}</span>`}</div></div>`;
+const face=(n,z)=>`<i data-m="${n}" style="display:block;width:${z}px;height:${z}px">${body(n,z)}</i>`;
+const suspect=(n,z,sub,x='')=>`<button ${x} data-n="${n}"><span class="fig">${face(n,z)}</span><span>${n}<small>${sub}</small></span></button>`;
+const lock=`<button class="bk" style="text-align:center">${cv('back',20,24)}Hold for<br>your role</button>`;
+const row=([p,q,a])=>`<li data-who="${p}">${who(p)}<span><small>${p}</small>${q}</span>${a?ans(a):'<span class="think"><i></i><i></i><i></i></span>'}</li>`;
+const ribK=l=>`<div class="rib grow"><ol>${l.map(row).join('')}</ol><div class="head"></div></div>`;
+const first=log.slice(0,6);
+const SC={
+home:{name:'Title',v:.62,html:()=>`<div style="padding:22px 0 8px"><div class="wide">${casK('REC')}</div></div><div>${t('ON TAPE',98)}<p style="margin-top:10px">One of you already knows the word.</p></div><div class="st mid" style="width:100%"><label><span>Your name</span><input id="nm" value="Dev" maxlength="20" autocomplete="off"></label>${btn('Create a room','rd',dot,'data-go="lobby"')}</div>`,
+ act:async id=>{await wait(900,id);reels.gx=-2;await wait(500,id);reels.gx=2;await wait(600,id);reels.gx=0;await wait(300,id);await press('[data-go]',id)}},
+lobby:{name:'Lobby',v:1,html:()=>`<div class="row sp" style="align-items:flex-start">${casK('KRT7P','')}${btn('Copy<br>link','','','style="height:110px;padding-inline:10px;white-space:normal"')}</div><div class="row sp"><span class="h">Players</span><span><b id="cnt" style="font-weight:500">4</b> of 8</span></div><div class="grow st mid" style="align-content:space-evenly;width:100%">${[0,4].map(k=>`<div class="lu">${[0,1,2,3].map(i=>k+i<5?suspect(N[k+i],64,['Host','&nbsp;','&nbsp;','You','&nbsp;'][k+i],'tabindex="-1"'):`<button disabled><i class="free"></i><span>Free<small>&nbsp;</small></span></button>`).join('')}</div>`).join('')}</div>${btn('Start the game','rd',dot,'data-go="role"')}`,
+ enter:(c,lead)=>{const f=[...c.querySelectorAll('.fig>i')];f.forEach((e,i)=>{if(!flown.has(e.dataset.m))rise(e,lead+120+i*70+(i===4?700:0))});
+  const e=c.querySelector('[data-n=Esme]>span:last-child');if(!flown.has('Esme')&&!calm){anim(e,{opacity:[0,1]},200,{delay:lead+1150});const id=run;quiet(wait(lead+1150,id).then(()=>c.querySelector('#cnt').textContent=5))}else c.querySelector('#cnt').textContent=5},
+ act:async id=>{await wait(2200,id);await press('[data-go]',id)}},
+role:{name:'Your role',v:1,o:.9,enter:c=>c.rig??=rig(c),html:()=>`<div class="row sp" style="align-items:flex-start">${casK('0:14','Role',248)}<p class="dim" style="text-align:right;font-size:15px">Ava is<br>the Master</p></div><div class="mid" style="width:100%"><div data-m="card" style="width:250px;margin:auto"><div class="flip" style="transform:rotateY(180deg)">${card(RC[0])}<div class="card dn">${cv('back',20,24)}</div></div></div></div>${btn('Hold to look','wh hold','','id="hold"')}`,
+ act:async id=>{await wait(700,id);look(true);await wait(1900,id);look(false);await wait(700,id);go('ask')}},
+ask:{name:'Questions',v:.64,html:()=>`<div class="row sp" style="align-items:flex-start">${casK('3:12','Ask')}${lock}</div>${ribK(first)}<div class="ask">${vuK()}<input id="q" aria-label="Ask a yes or no question" value="Is it the sun?" maxlength="60" autocomplete="off">${btn('Ask it','rd',dot,'id="askit"')}</div>`,
+ enter:(c,lead)=>{c.querySelectorAll('li').forEach((e,i)=>anim(e,{opacity:[0,1],transform:['translateY(14px)','none']},380,{delay:lead+(5-i)*35}));clock(c)},
+ act:async id=>{await wait(1700,id);await press('#askit',id)}},
+found:{name:'Word found',o:1,v:.41,html:()=>`<div class="mid st" style="gap:26px;width:100%"><canvas id="big" class="bleed" style="margin-top:0" width="65" height="40" aria-hidden="true"></canvas><p style="font-size:21px">The word was</p><div class="t letters" style="--x:100" role="img" aria-label="Volcano">${[...'VOLCANO'].map(l=>`<span>${l}</span>`).join('')}</div><div class="row" style="gap:18px">${face('Ben',80)}<p style="font-size:19.6px">Ben got it with<br>2:04 of tape left</p></div></div><p style="font-size:19.6px" id="but">But one of you knew it all along.</p>`,
+ enter:(c,lead)=>{const b=c.querySelector('#big'),id=run;drawBig(b,0);const play=()=>tween(900,k=>drawBig(b,k));calm?drawBig(b,1):quiet(wait(lead,id).then(play));
+  c.querySelectorAll('.letters span').forEach((e,i)=>anim(e,{clipPath:['inset(50% 0)','inset(0 0)'],opacity:[0,1]},320,{delay:lead+700+i*55}));anim(c.querySelector('#but'),{opacity:[0,1]},600,{delay:lead+1700})},
+ act:async id=>{await wait(3600,id);go('vote')}},
+vote:{name:'The vote',v:.34,html:()=>`<div class="row sp" style="align-items:flex-start">${casK('0:41','Vote',204)}<p class="dim" style="text-align:right">3 of 5 have voted</p></div>${`<div class="rib grow all"><ol tabindex="0" aria-label="The tape">${log.map(row).join('')}</ol></div>`}${t('WHO KNEW?',60)}<div class="lu v"><i class="pick" hidden></i>${['Ben','Cleo','Dev','Esme'].map(n=>suspect(n,64,n==='Dev'?'You':n==='Ben'?'Guesser':'&nbsp;',n==='Dev'?'disabled':'data-v aria-pressed="false"')).join('')}</div>${btn('Pick a player','rd','','id="cast" disabled')}`,
+ act:async id=>{await wait(1000,id);pick('Ben');await wait(1100,id);pick('Cleo');await wait(1400,id);await press('#cast',id)}},
+caught:{name:'Caught',o:1,v:.34,red:1,html:()=>`${t('CAUGHT',116)}<p style="font-size:19.6px">The citizens win.</p><div class="mug" style="--ln:#a51c0e"><i data-m="Cleo" style="display:block;width:256px;height:256px;margin-bottom:74px">${body('Cleo',256)}</i><div class="pla"><div class="h" style="font-size:49px">Cleo</div>The Insider</div></div><div class="four">${[['Ava','Master'],['Ben','Commoner'],['Dev','Commoner'],['Esme','Follower']].map(([n,r])=>`<div>${face(n,48)}<b style="font-weight:400">${n}</b><span style="font-size:13.3px">${r}</span></div>`).join('')}</div><div class="row">${btn('Lobby','','','data-go="lobby"')}${btn('Play again','wh g1','','data-go="role"')}</div>`,
+ enter:(c,lead)=>{anim(c.querySelector('.pla'),{transform:['translateY(120px)','none']},520,{delay:lead+420});c.querySelectorAll('.four>div').forEach((e,i)=>anim(e,{opacity:[0,1],transform:['translateY(16px)','none']},360,{delay:lead+620+i*80}))},
+ act:async id=>{await wait(3200,id);await press('[data-go=lobby]',id)}}};
+const ORD=Object.keys(SC);
+/* ---------- the same screens on a computer: 1220 by 700, scaled to fit the window ---------- */
+let desk=innerWidth>800;
+const mast=(x,z)=>`<div class="row sp" style="align-items:flex-start">${t(x,z)}<div class="row">${face('Ava',80)}<div><span class="dim">The Master</span><div class="h">Ava</div></div><button class="bk row" style="gap:12px;margin-left:20px;text-align:left">${cv('back',20,24,{},'','width:69px;margin:0')}Hold for<br>your role</button></div></div>`;
+const col=(h,x='')=>`<div class="col" ${x}>${h}</div>`;
+const DK={
+home:['ti',()=>col(casK('REC'))+col(`<div>${t('ON TAPE',116)}<p style="margin-top:12px">One of you already knows the word.</p></div><div class="st"><label><span>Your name</span><input id="nm" value="Dev" maxlength="20" autocomplete="off"></label>${btn('Create a room','rd',dot,'data-go="lobby"')}</div>`)],
+lobby:['',()=>col(casK('KRT7P','',372)+`<div class="rib grow"><p class="dim mid ctr" style="padding:0 30px">The tape is blank.<br>Your questions will be recorded here.</p><div class="head"></div></div>`)+col(`<div class="row sp">${t('PLAYERS',88)}<div class="row" style="gap:24px"><span class="h"><b id="cnt" style="font-weight:400">4</b> of 8</span>${btn('Copy link')}</div></div>${[0,4].map(k=>`<div class="lu">${[0,1,2,3].map(i=>k+i<5?suspect(N[k+i],128,['Host','&nbsp;','&nbsp;','You','&nbsp;'][k+i],'tabindex="-1"'):`<button disabled><i class="free" style="width:112px;height:112px;margin-bottom:8px"></i><span>Free<small>&nbsp;</small></span></button>`).join('')}</div>`).join('')}${btn('Start the game','rd',dot,'data-go="role"')}`)],
+role:['ro',()=>col(casK('0:14','Role',372)+`<div class="mid">${t('YOUR ROLE',90)}<p style="margin-top:14px">Only you can see this card.<br>Ava is the Master.</p></div>${btn('Hold to look','wh hold','','id="hold"')}`)+col(`<div data-m="card" style="width:340px;margin:auto"><div class="flip" style="transform:rotateY(180deg)">${card(RC[0],340)}<div class="card dn">${cv('back',20,24)}</div></div></div>`)],
+ask:['',()=>col(casK('3:12','Ask',372)+ribK(first))+col(`${mast('ON TAPE',88)}<div class="lu tn"><i class="pick" style="left:50%"></i>${['Ben','Cleo','Dev','Esme'].map(n=>suspect(n,176,{Dev:'Your turn',Esme:'Next'}[n]||'&nbsp;',`tabindex="-1" ${n==='Dev'?'class="now"':''}`)).join('')}</div><div class="ask">${vuK()}<div class="row"><input id="q" aria-label="Ask a yes or no question" value="Is it the sun?" maxlength="60" autocomplete="off">${btn('Ask it','rd',dot,'id="askit" style="min-width:170px"')}</div></div>`)],
+found:['one',()=>col(`<canvas id="big" class="bleed" width="203" height="40" aria-hidden="true"></canvas><div class="row sp mid"><div><p style="font-size:24px;margin-bottom:22px">The word was</p><div class="t letters" style="--x:190" role="img" aria-label="Volcano">${[...'VOLCANO'].map(l=>`<span>${l}</span>`).join('')}</div></div><div class="row" style="gap:22px">${face('Ben',144)}<p style="font-size:22px">Ben got it with<br>2:04 of tape left</p></div></div><p style="font-size:22px" id="but">But one of you knew it all along.</p>`)],
+vote:['',()=>col(casK('0:41','Vote',372)+`<div class="rib grow all"><ol tabindex="0" aria-label="The tape">${log.map(row).join('')}</ol></div>`)+col(`${mast('WHO KNEW?',88)}<div class="lu v"><i class="pick" hidden></i>${['Ben','Cleo','Dev','Esme'].map(n=>suspect(n,176,n==='Dev'?'You':n==='Ben'?'Guesser':'&nbsp;',n==='Dev'?'disabled':'data-v aria-pressed="false"')).join('')}</div><div class="row sp"><span>3 of 5 have voted</span>${btn('Pick a player','rd','','id="cast" disabled style="min-width:300px"')}</div>`)],
+caught:['ca',()=>col(`<div class="mug" style="--ln:#a51c0e"><i data-m="Cleo" style="display:block;width:400px;height:400px;margin-bottom:84px">${body('Cleo',400)}</i><div class="pla"><div class="h" style="font-size:60px">Cleo</div>The Insider</div></div>`)+col(`<div>${t('CAUGHT',200)}<p style="font-size:26px;margin-top:26px">The citizens win.</p></div><div class="four">${[['Ava','Master'],['Ben','Commoner'],['Dev','Commoner'],['Esme','Follower']].map(([n,r])=>`<div>${face(n,112)}<b style="font-weight:400;font-size:19px">${n}</b><span>${r}</span></div>`).join('')}</div><div class="row">${btn('Lobby','','','data-go="lobby"')}${btn('Play again','wh g1','','data-go="role"')}</div>`)]};
+/* on a computer the turn marker slides along the line-up */
+const turnTo=(c,n)=>{const lu=c.querySelector('.tn');if(!lu)return;const pk=lu.querySelector('.pick'),e=lu.querySelector(`[data-n=${n}]`),was=pk.offsetLeft;lu.querySelectorAll('button').forEach(b=>{b.classList.toggle('now',b===e);b.querySelector('small').innerHTML=b===e?'Asking':'&nbsp;'});pk.style.left=e.offsetLeft+'px';anim(pk,{transform:[`translateX(${was-e.offsetLeft}px)`,'none']},420)};
+const fit=()=>{document.querySelector('.page').classList.toggle('dk',desk);s.classList.toggle('desk',desk);s.style.setProperty('--sc',desk?Math.min(1.2,(document.querySelector('.page').clientWidth-32)/1220,Math.max(.6,(innerHeight-216)/700)):1)};
+
+function vuK(){return`<div><div class="row sp"><span class="h">Your turn</span><span><b id="sec" style="font-weight:500">18</b> seconds</span></div><div class="vu" style="--v:72%;margin-top:6px"></div></div>`}
+
+/* ---------- small movements inside a screen ---------- */
+const rise=(e,delay)=>anim(e,{transform:['translateY(100%)','none']},520,{delay});
+const press=async(q,id)=>{const b=s.querySelector('.c:not([inert]) '+q);if(!b)return;b.classList.add('in');await wait(150,id);b.classList.remove('in');await wait(60,id);b.click()};
+/* the card turns over while you hold, and turns back the moment you let go */
+const look=on=>{const f=s.querySelector('.c:not([inert]) .flip');if(!f)return;const from=getComputedStyle(f).transform,to=`rotateY(${on?0:180}deg)`;const was=f.dataset.a??180;if(was==(on?0:180))return;f.dataset.a=on?0:180;f.style.transform=to;f.getAnimations().forEach(a=>a.cancel());anim(f,{transform:[`rotateY(${was}deg)`,to]},on?420:240,{easing:on?OUT:IO});f.closest('.c').rig?.kick(on?1:-1)};
+let ticker;
+const clock=c=>{clearInterval(ticker);let left=192,sec=18;ticker=setInterval(()=>{if(!c.isConnected)return clearInterval(ticker);left--;const b=c.querySelector('.cas b');if(b)b.textContent=`${left/60|0}:${String(left%60).padStart(2,'0')}`;const e=c.querySelector('#sec');if(e&&sec>1){e.textContent=--sec;c.querySelector('.vu').style.setProperty('--v',sec*4+'%')}},1000)};
+/* a question travels from where it was typed to the red line, and the tape moves up to make room */
+const land=(c,e,from)=>{const ol=c.querySelector('ol'),old=[...ol.children].map(l=>[l,box(l).y]);ol.insertAdjacentHTML('beforeend',row(e));const li=ol.lastElementChild,r=box(li);
+for(const[l,y]of old)anim(l,{transform:[`translateY(${y-box(l).y}px)`,'none']},460);
+if(!calm){const f=document.createElement('div');f.className='fly';f.style.cssText='z-index:3';const k=li.cloneNode(true);k.style.cssText=`position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;list-style:none;display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:5px 8px 5px 10px;font-size:15.4px;line-height:1.1;min-height:50px;background:#161618`;f.append(k);s.append(f);li.style.visibility='hidden';
+anim(k,[{transform:`translate(${desk?from.x-r.x:0}px,${from.y-r.y}px)`,opacity:0},{opacity:1,offset:.25},{transform:'none',opacity:1}],460).finished.finally(()=>{f.remove();li.style.visibility='';anim(c.querySelector('.head'),{height:['11px','5px'],marginTop:['-6px','0px']},300)})}
+li.querySelectorAll('.think i').forEach((d,i)=>{if(!calm)d.animate({opacity:[.25,1,.25]},{duration:900,delay:i*150,iterations:Infinity})});return li};
+const stamp=(li,a)=>{li.querySelector('.think').outerHTML=ans(a);anim(li.querySelector('.a'),{transform:['scale(1.7)','scale(1)'],opacity:[0,1]},240,{easing:IN})};
+const esc=q=>q.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const asking=async id=>{const c=s.querySelector('.c:not([inert])'),i=c.querySelector('#q'),p=c.querySelector('.ask'),q=esc(i.value.trim());if(!q){i.focus();return}
+const li=land(c,['Dev',q],box(i));p.innerHTML=`<p class="dim">The Master is answering</p>`;anim(p,{opacity:[0,1]},250);await wait(1300,id);stamp(li,'No');await wait(700,id);
+turnTo(c,'Ben');p.innerHTML=`<div class="row" style="align-items:end;gap:16px">${desk?'':`<span class="fig" style="overflow:hidden">${body('Ben',96)}</span>`}<div style="padding-bottom:10px"><p class="dim">Ben is asking</p><p id="bq" style="font-size:22px;line-height:1;min-height:1em"></p></div></div>`;if(!desk)rise(p.querySelector('.fig>*'),0);await wait(500,id);const o=p.querySelector('#bq'),txt='Is it a volcano?';for(let k=1;k<=txt.length;k++){o.textContent=txt.slice(0,k);if(!calm)await wait(38,id)}
+await wait(450,id);const l2=land(c,['Ben',txt],box(o));if(!desk)l2.querySelector('svg').outerHTML=`<i data-m="Ben" style="display:block;width:32px;height:32px">${who('Ben')}</i>`;anim(p,{opacity:[1,0]},200,{fill:'forwards'});await wait(220,id);p.style.visibility='hidden';await wait(880,id);stamp(l2,'Got');await wait(1100,id);go('found')};
+/* picking a suspect: one highlight slides between them, and their questions light up in order */
+const pick=n=>{const c=s.querySelector('.c:not([inert])'),lu=c.querySelector('.lu.v'),b=lu?.querySelector(`[data-n="${n}"]`);if(!b||b.classList.contains('on'))return;const pk=lu.querySelector('.pick'),was=pk.hidden?null:pk.offsetLeft;
+lu.querySelectorAll('[data-v]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});pk.hidden=false;pk.style.left=b.offsetLeft+'px';pk.style.setProperty('--ph',b.lastElementChild.offsetHeight+'px');
+was===null?anim(pk,{clipPath:['inset(100% 0 0 0)','inset(0)']},320):anim(pk,{transform:[`translateX(${was-b.offsetLeft}px)`,'none']},340);
+const ol=c.querySelector('ol');let i=0;ol.querySelectorAll('li').forEach(l=>{const on=l.dataset.who===n;l.classList.toggle('f',on);if(on)anim(l,{clipPath:['inset(0 100% 0 0)','inset(0)']},360,{delay:i++*70})});
+const f=ol.querySelector('.f');if(f)ol.scrollTo({top:f.offsetTop-60,behavior:calm?'auto':'smooth'});const k=c.querySelector('#cast');k.disabled=false;k.textContent='Vote for '+n;k.dataset.n2=n};
+
+/* ---------- transitions between screens ---------- */
+const box=e=>{const a=e.getBoundingClientRect(),o=s.getBoundingClientRect();const q=o.width/s.clientWidth||1;return{x:(a.left-o.left)/q,y:(a.top-o.top)/q,w:a.width/q,h:a.height/q}};
+const visible=(r)=>r.w&&r.y<s.clientHeight&&r.y+r.h>0;
+/* carry: anything on both screens travels from its old place to its new one, instead of vanishing */
+const carry=(a,b,keys,ms,delay=0)=>{const f=document.createElement('div');f.className='fly';const made=[];
+for(const e of b.querySelectorAll('[data-m]')){const k=e.dataset.m;if(keys&&!keys.includes(k))continue;const o=a.querySelector(`[data-m="${k}"]`);if(!o)continue;const r0=box(o),r1=box(e);if(!visible(r0))continue;made.push([e,o,r0,r1,k])}
+made.sort((x,y)=>(x[4]==='cas')-(y[4]==='cas'));
+for(const[e,o,r0,r1,k]of made){const d=document.createElement('div');d.style.cssText=`left:${r1.x}px;top:${r1.y}px;width:${r1.w}px;height:${r1.h}px`;const n=e.cloneNode(true),p=o.cloneNode(true);
+for(const[c,src,r]of[[n,e,r1],[p,o,r0]]){const st=getComputedStyle(src);c.style.width=r.w+'px';c.style.height=r.h+'px';for(const v of['--pw','--pk','--pr'])c.style.setProperty(v,st.getPropertyValue(v));c.removeAttribute('data-m')}
+p.style.transform=`scale(${r1.w/r0.w},${r1.h/r0.h})`;d.append(n,p);f.append(d);e.style.visibility=o.style.visibility='hidden';flown.add(k);
+anim(p,{opacity:[1,0]},ms*.5,{delay:delay+ms*.15,easing:'linear',fill:'both'});
+anim(d,{transform:[`translate(${r0.x-r1.x}px,${r0.y-r1.y}px) scale(${r0.w/r1.w},${r0.h/r1.h})`,'none']},ms,{delay,easing:IO})}
+s.append(f);return()=>{f.remove();for(const[e]of made)e.style.visibility=''}};
+/* turn: the cassette flips over and its back is the role card, or the other way round */
+const turn=(a,b,ms)=>{const o=a.querySelector('[data-m=cas],[data-m=card]'),e=b.querySelector('[data-m=cas],[data-m=card]');if(!o||!e||o.dataset.m===e.dataset.m)return()=>{};const r0=box(o),r1=box(e),f=document.createElement('div');f.className='fly';
+const side=(src,r,q,back)=>{const d=document.createElement('div'),c=src.cloneNode(true);c.removeAttribute('data-m');c.style.width=r.w+'px';c.style.height=r.h+'px';src.querySelectorAll('canvas[data-k]').forEach((v,i)=>c.querySelectorAll('canvas[data-k]')[i].getContext('2d').drawImage(v,0,0));d.append(c);d.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;transform-origin:50% 50%`;f.append(d);
+const mx=q.x+q.w/2-r.x-r.w/2,my=q.y+q.h/2-r.y-r.h/2,far=m=>`translate(${mx*m}px,${my*m}px) rotateY(${back?90:-90}deg) scale(${1+(q.w/r.w-1)*m},${1+(q.h/r.h-1)*m})`,home='translate(0px,0px) rotateY(0deg) scale(1,1)';
+back?anim(d,[{transform:far(.5),opacity:0},{transform:far(.5),opacity:1,offset:.001},{transform:home,opacity:1}],ms/2,{delay:ms/2,easing:OUT,fill:'both'}):anim(d,[{transform:home,opacity:1},{transform:far(.5),opacity:1,offset:.999},{transform:far(.5),opacity:0}],ms/2,{easing:IN,fill:'both'})};
+side(o,r0,r1,false);side(e,r1,r0,true);o.style.visibility=e.style.visibility='hidden';flown.add(e.dataset.m);s.append(f);return()=>{f.remove();e.style.visibility=''}};
+const kids=c=>desk?[...c.querySelectorAll(':scope>.col>*')]:[...c.children].filter(e=>!e.matches('.bg,.lids'));
+const flood=(a,b,ms)=>{const g=b.querySelector('.bg');if(g){const o=a.querySelector('[data-m=Cleo]'),r=o?box(o):{x:s.clientWidth/2,y:s.clientHeight/2,w:0,h:0};anim(g,{clipPath:[`inset(${r.y}px ${s.clientWidth-r.x-r.w}px ${s.clientHeight-r.y-r.h}px ${r.x}px)`,'inset(0px 0px 0px 0px)']},ms,{easing:IO})}const q=a.querySelector('.bg');if(q){const e=b.querySelector('.cas'),r=e?box(e):{x:0,y:0,w:s.clientWidth,h:0};anim(q,{clipPath:['inset(0px 0px 0px 0px)',`inset(${r.y+6}px ${s.clientWidth-r.x-r.w+6}px ${s.clientHeight-r.y-r.h+6}px ${r.x+6}px)`]},ms,{easing:IO,fill:'both'})}};
+/* each transition returns how long it runs, when the new screen starts moving, and how to tidy up */
+const WH=W;
+const TAKE=(a,b)=>{flood(a,b,620);const u=turn(a,b,760),v=carry(a,b,null,620);
+ kids(a).forEach(e=>anim(e,{opacity:[1,0]},200,{fill:'both',easing:'linear'}));kids(b).forEach((e,i)=>anim(e,[{opacity:0,transform:'translateY(18px)',offset:0}],420,{delay:(b.querySelector('.bg')?430:170)+i*40}));return[780,300,()=>{u();v()}]};
+/* ---------- the tape as the camera: one overlay of chunky pixels that every new transition draws on ---------- */
+const clamp=k=>Math.max(0,Math.min(1,k)),seg=(k,a,b)=>clamp((k-a)/(b-a)),mixn=(a,b,k)=>a+(b-a)*k,soft=k=>(1-Math.cos(Math.PI*clamp(k)))/2,outc=k=>1-(1-k)**3;
+const pix=(at=s)=>{const c=document.createElement('canvas'),w=c.width=desk?305:130,z=s.clientWidth/w,h=c.height=Math.ceil(s.clientHeight/z),g=c.getContext('2d');c.className='lids';c.style.height=h*z+'px';at.append(c);
+const dot=(x,y,t,f)=>{g.fillStyle=f;g.fillRect(Math.round(x/z-t/2),Math.round(y/z-t/2),t,t)};
+/* even steps along a path, so it can be drawn from any point to any other */
+const walk=p=>{const o=[];for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,d]=p[i],n=Math.max(1,Math.ceil(Math.max(A(c-a),A(d-b))/z));for(let k=0;k<n;k++)o.push([a+(c-a)*k/n,b+(d-b)*k/n])}o.push(p[p.length-1].slice(0,2));return o};
+const path=(p,t,f,from=0,to=1)=>{const o=walk(p),n=o.length;for(let i=Math.floor(n*from);i<n*to;i++)dot(...o[i],t,f)};
+const disc=(x,y,r,f)=>{x/=z;y/=z;r/=z;if(f)g.fillStyle=f;for(let j=Math.max(0,Math.floor(y-r));j<Math.min(h,y+r+1);j++){const q=r*r-(j+.5-y)**2;if(q<=0)continue;const v=Math.sqrt(q),a=Math.round(x-v),b=Math.round(x+v);f?g.fillRect(a,j,b-a,1):g.clearRect(a,j,b-a,1)}};
+return{c,g,z,w,h,dot,path,walk,disc,clear:()=>g.clearRect(0,0,w,h),off:()=>c.remove()}};
+const fade=(l,out,ms,delay=0)=>[...l].forEach(e=>anim(e,out?{opacity:[1,0]}:[{opacity:0,offset:0}],ms,{delay,easing:'linear',fill:out?'both':'backwards'}));
+/* the new screen comes towards you, from the middle */
+const near=(b,from,ms,delay)=>kids(b).forEach(e=>{const r=box(e);anim(e,{transform:[`scale(${from})`,'none'],transformOrigin:Array(2).fill(`${s.clientWidth/2-r.x}px ${s.clientHeight/2-r.y}px`)},ms,{delay})});
+/* every block on a screen except the cassette, even when the cassette shares a row with something */
+const rest=(c,cas)=>kids(c).flatMap(e=>e===cas?[]:e.contains(cas)?[...e.children].filter(q=>q!==cas):[e]);
+const holds=(c,q)=>kids(c).find(e=>e.contains(c.querySelector(q)));
+const under=b=>desk?kids(b).filter(e=>e.id!=='big'&&e.id!=='but'):[...b.querySelector('.mid').children].slice(1);
+const post=r=>[r.x+r.w*84.5/92,r.y+r.h*56.5/62];
+const wave=(x,w,h)=>{const u=x/w;return u>.68&&u<.84?h*.46*(.65+.35*rnd(x)):Math.max(.6,h*.16*rnd(x)*Math.sin(u*9)**2+.6)};
+/* ---------- one piece of tape with weight: it has slack, it gets pulled, it swings past and settles ---------- */
+/* aim(q,ms) says where the point q (0 to 1 along the tape) is being pulled to. Steps are fixed, so it plays the same at any speed */
+const tape=(aim,w=()=>.02,n=220,z=.3,t=0)=>{const at=i=>aim(i/(n-1),t);const P=Array.from({length:n},(_,i)=>[...at(i),0,0]);P.to=ms=>{for(;t<ms;t+=4){const D=P.map((p,i)=>{const a=at(i);return[p[0]-a[0],p[1]-a[1]]}),V=P.map(p=>[p[2],p[3]]),k=w(t),zz=typeof z==='function'?z(t):z;for(let i=0;i<n;i++)for(const x of[0,1]){const d=D[i][x],e=(V[i-1]??V[i])[x]+(V[i+1]??V[i])[x]-2*V[i][x],l=(D[i-1]??D[i])[x]+(D[i+1]??D[i])[x]-2*d;P[i][x+2]+=4*(-k*k*d-2*zz*k*P[i][x+2]+.006*l+.05*e);P[i][x]+=4*P[i][x+2]}}return P};return P};
+/* a path you can ask for any point of, by length; curl rounds the corners first */
+const along=p=>{const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+H(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const f=u=>{const d=clamp(u)*f.len;let a=0,b=L.length-1;while(b-a>1){const m=a+b>>1;L[m]<=d?a=m:b=m}const k=(d-L[a])/(L[b]-L[a]||1);return[mixn(p[a][0],p[b][0],k),mixn(p[a][1],p[b][1],k)]};f.len=L[L.length-1];return f};
+const curl=p=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]??p[i],b=p[i],c=p[i+1],d=p[i+2]??c;for(let j=0;j<16;j++){const t=j/16;o.push([0,1].map(x=>.5*(2*b[x]+(c[x]-a[x])*t+(2*a[x]-5*b[x]+4*c[x]-d[x])*t*t+(3*b[x]-a[x]-3*c[x]+d[x])*t**3)))}}o.push(p[p.length-1]);return along(o)};
+const blend=(a,b,k)=>[mixn(a[0],b[0],k),mixn(a[1],b[1],k)];
+const ink=(o,P,t,f,show=()=>1)=>{for(let i=1;i<P.length;i++)if(show(i/(P.length-1)))o.path([P[i-1],P[i]],t,typeof f==='function'?f(i/(P.length-1)):f)};
+const rails=c=>[...c.querySelectorAll('.lu')].map(e=>{const r=box(e);return{e,l:r.x,r:r.x+r.w,y:r.y+r.h-2}});
+/* every block that is only text or a button: the cassette, line-up, lock and strip of tape move for a reason of their own */
+const parts=c=>{const k='.cas,.lu,.bk,.rib',f=e=>e.matches(k)?[]:e.querySelector(k)?[...e.children].flatMap(f):[e];return kids(c).flatMap(f)};
+const arrive=(c,at,lock=1)=>[...parts(c),...lock?c.querySelectorAll('.bk'):[]].forEach((e,i)=>fade([e],0,260,at+i*45));
+const BACK='cubic-bezier(.3,1.35,.5,1)';
+const drop=(e,ms,d)=>{const r=box(e);anim(e,{transform:[`translateY(${-r.y-r.h-20}px)`,'none']},ms,{delay:d,easing:BACK})};
+const leave=(e,ms,d)=>{const r=box(e);anim(e,{transform:['none',`translateY(${-r.y-r.h-20}px)`]},ms,{delay:d,easing:IN,fill:'both'})};
+const unroll=(c,at)=>{const e=c.querySelector('.rib');if(e)anim(e,{clipPath:['inset(0 0 100% 0)','inset(0 0 0% 0)']},560,{delay:at,easing:IO})};
+const clipLu=l=>l.forEach(({e})=>{e.style.clipPath='inset(-80px 0 0 0)';e.classList.add('mv')});
+/* players stand on the tape: they come up from behind it, and bob with it until it is still */
+const stand=(b,l,P,fin,at,skip=[],step=60)=>{clipLu(l);l.forEach(({e})=>{e.style.borderColor='transparent';fade(e.querySelectorAll('.pick:not([hidden])'),0,200,at+420)});const B=[];let k=0;
+l.forEach(({e,y})=>e.querySelectorAll('button').forEach(u=>{const r=box(u),cx=r.x+r.w/2;let m=0,best=1e9;for(let i=0;i<P.length;i++){const[x,z]=fin(i/(P.length-1)),d=A(x-cx)+A(z-y);if(d<best){best=d;m=i}}B.push([u,m,fin(m/(P.length-1))[1]]);const n=u.dataset.n;if(n)flown.add(n);
+if(skip.includes(n))fade([u.lastElementChild],0,200,at+200);else anim(u,{transform:['translateY(130%)','none']},520,{delay:at+step*k,easing:BACK,fill:'both'});k++}));
+return{bob:()=>B.forEach(([u,m,y])=>u.style.translate=`0 ${Math.max(-30,Math.min(30,P[m][1]-y))}px`),off:()=>{B.forEach(([u])=>u.style.translate='');l.forEach(({e})=>{e.style.clipPath=e.style.borderColor='';e.classList.remove('mv')})}}};
+/* and when the tape is taken away, they drop */
+const sink=(c,d=0)=>{const l=rails(c);clipLu(l);l.forEach(({e})=>{e.querySelectorAll('button').forEach((u,i)=>anim(u,{transform:['none','translateY(130%)']},320,{delay:d+i*35,easing:IN,fill:'both'}));anim(e,{borderColor:[WH,'transparent']},120,{delay:d+380,fill:'both'})})};
+/* the pull runs along the tape from its far end, so the last part to go tight is the part at the cassette */
+const pull=(q,t,at,run=150,ms=110)=>soft(seg(t-(1-q)*run,at,at+ms));
+const size=()=>[s.clientWidth,s.clientHeight];
+const fx=(T,o,step,lead,off)=>{tween(T,k=>{o.clear();if(k<1)step(k*T)});return[T,lead,()=>{o.off();off?.()}]};
+/* ---------- where the tape is: out of the cassette, or wound back into it ---------- */
+/* players come up from behind their line, without any tape */
+const pop=(b,at,skip=[])=>{const l=rails(b);clipLu(l);l.forEach(({e})=>{anim(e,{borderColor:['transparent',WH]},160,{delay:at});fade(e.querySelectorAll('.pick:not([hidden])'),0,200,at+380);e.querySelectorAll('button').forEach((u,i)=>{flown.add(u.dataset.n);skip.includes(u.dataset.n)?fade([u.lastElementChild],0,200,at+260):anim(u,{transform:['translateY(130%)','none']},520,{delay:at+60+i*65,easing:BACK})})});return()=>l.forEach(({e})=>{e.style.clipPath='';e.classList.remove('mv')})};
+/* the cassette is in the same place on both screens, so only its writing changes */
+const relabel=(b,at)=>{const e=b.querySelector('.cas');fade([e],0,1,at);anim(e.querySelector('span'),{opacity:[0,1,0,1]},320,{delay:at,easing:'steps(3)'})};
+const jolt=(l,at)=>l.forEach(e=>anim(e,{transform:['none','translateY(7px)','translateY(-3px)','none']},240,{delay:at,easing:'ease-out'}));
+/* the recording sinking back to a plain line; q is how much is left of it */
+const hum=(o,big,r,q)=>{const z=r.w/big.width,y=r.y+r.h/2;if(q>0)for(let x=0;x<big.width;x+=2){const e=wave(x,big.width,40)*q*z;if(e>z)o.path([[r.x+x*z,y-e],[r.x+x*z,y+e]],1,x/big.width>.68&&x/big.width<.84?R:x/big.width>.84?G:WH)}};
+const dye=(ms,T=300)=>q=>q<ms/T*1.02?R:q>.68&&q<.84?R:q>.84?G:WH;
+/* the card on its line. One thing owns it from the moment it slides in until it is taken down, so there is no join */
+const IN0=520,rig=(c,start=9e3)=>{const o=pix(c),[W]=size(),p0=post(box(c.querySelector('.cas'))),mid=c.querySelector('[data-m=card]'),flip=mid.querySelector('.flip'),r=box(mid.querySelector('.card')),cx=r.x+r.w/2,y=r.y,g=r.w*.3,far=W+r.w*1.3,h=size()[1];
+const x=t=>(W-cx+r.w*.7)*(1-seg(t,IN0+120,IN0+1120))**3,loose=curl(desk?[p0,[W*.44,h*.66],[W*.62,h*.3],[W*.8,h*.5],[far,h*.3]]:[p0,[W*.96,h*.34],[W*.6,h*.56],[W*.2,h*.42],[W*.35,h*.68],[W*.9,h*.6],[far,h*.5]]);
+let lt=-1,ln;const line=t=>{if(t!==lt){lt=t;const X=cx+x(t),on=soft(seg(t,IN0+100,IN0+420)),Y=y-26+26*on;ln=along(desk?[p0,[X-g,Y],[X+g,Y],[far+g,y-64]]:[p0,[far+g,p0[1]+16],[far+g,y-34],[X+g,Y],[X-g,Y],[-70,y-36]])}return ln};
+const P=tape((q,t)=>t>IN0+500?line(t)(q):blend(loose(q*soft(seg(t,30,IN0))),line(t)(q),pull(q,t,IN0,110)),t=>t<IN0?.016:.028,240,.3,start);
+let th=0,w=0,tt=start,ms=start,last=performance.now(),off=false;mid.style.transformOrigin='50% 0';
+const draw=()=>{P.to(ms);for(;tt<ms;tt+=4){const acc=(x(tt+4)-2*x(tt)+x(tt-4))/16;w+=4*(-.00006*(th-.014*Math.sin(tt*.0011))-.0022*w-acc*.0016);th+=4*w}
+const X=cx+x(ms);let n=0,best=1e9;for(let i=0;i<P.length;i++){const d=A(P[i][0]-X)+A(P[i][1]-y)*.5;if(d<best){best=d;n=i}}const dy=Math.max(-26,Math.min(30,P[n][1]-y));mid.style.transform=`translate(${X-cx}px,${dy}px) rotate(${th}rad) scale(1,1)`;
+o.clear();ink(o,P,2,R);const k=A(new DOMMatrix(getComputedStyle(flip).transform).m11),C=Math.cos(th),Z=Math.sin(th);for(const e of[-1,1]){const a=e*g*Math.max(.12,k),u=[X+a*C,y+dy+a*Z];o.path([[u[0]+13*Z,u[1]-13*C],[u[0]-20*Z,u[1]+20*C]],3,WH)}};
+const go=n=>{if(off||!c.isConnected)return;ms+=Math.min(50,n-last)*rate;last=n;draw();if(!calm)requestAnimationFrame(go)};go(last);
+return{P,r,mid,peg:()=>[-1,1].map(e=>[cx+e*g,y]),kick:d=>w+=d*.00042,skip:t=>{ms=Math.max(ms,t)},stop:()=>{off=true;o.off()}}};
+const ROLE=.9;
+/* taking it down: the line goes back into the cassette, then the tape starts */
+const takeDown=(a,b,ride)=>{const T=2350,t1=ride?1380:1340,g=a.rig,[W,h]=size(),o=pix(),ca=a.querySelector('.cas'),cb=b.querySelector('.cas'),p1=post(box(ca)),r=g.r,c0=[r.x+r.w/2,r.y],line=along(g.P.map(p=>[p[0],p[1]])),mid=g.mid,pegs=g.peg(),from=mid.style.transform,bk=b.querySelector('.bk'),lk=bk.querySelector('canvas'),kr=box(lk);g.stop();
+fade(parts(a).filter(e=>!e.contains(mid)),1,240);relabel(b,t1);jolt([ca,cb],t1-40);unroll(b,t1+40);arrive(b,t1+180,ride);const off=pop(b,t1);
+const fx0=(step,aim,w,z)=>{const P=tape(aim,w,240,z);return fx(T,o,ms=>{P.to(ms);reels.fast=ms>260&&ms<t1?-1.5:0;if(ms<t1+20)ink(o,P,2,R);step(ms,P)},t1+220,()=>{off();reels.fast=0;bk.style.color=''})};
+if(ride){const dir=along([p1,c0,desk?[W+r.w*1.3,r.y-64]:[-90,r.y+40]]),qc=H(c0[0]-p1[0],c0[1]-p1[1])/dir.len,w=t=>1.03*seg(t,160,t1-50)**1.7;
+return fx0(ms=>{const u=Math.max(0,qc-w(ms)),[x,y]=blend(c0,dir(u),soft(seg(ms,120,420))),v=w(ms+8)-w(ms-8),k=clamp(u/(qc*.7))**.8,an=(desk?-1:.6)*Math.min(.38,v*16)*seg(ms,160,420),C=Math.cos(an),Z=Math.sin(an),gx=r.w*.3*k*(desk?1:1-.8*seg(ms,180,480));mid.style.transform=`translate(${x-c0[0]}px,${y-c0[1]}px) rotate(${an}rad) scale(${k},${k})`;if(u<=0)mid.style.visibility='hidden';else for(const e of[-1,1])o.path([[x+e*gx*C+13*k*Z,y+e*gx*Z-13*k*C],[x+e*gx*C-20*k*Z,y+e*gx*Z+20*k*C]],k>.5?3:2,WH)},(q,t)=>{const u=Math.max(0,q-w(t));return blend(line(q),dir(u),soft(seg(t,40,380)))},()=>.034,.8)}
+bk.style.color='transparent';o.c.style.zIndex=2;mid.style.position='relative';mid.style.zIndex=3;anim(mid,[{transform:from,easing:'cubic-bezier(.3,0,.7,1)'},{transform:'translate(0px,34px) rotate(-.07rad) scale(1,1)',offset:.28,easing:IO},{transform:`translate(${kr.x+kr.w/2-c0[0]}px,${kr.y-c0[1]}px) rotate(0rad) scale(${kr.w/r.w},${kr.h/r.h})`}],980,{delay:60,easing:'linear',fill:'both'});fade([mid],1,120,980);fade([lk],0,120,920);
+const loose=curl(desk?[p1,[W*.4,h*.62],[W*.55,h*.74],[W*.7,h*.5],[W*.86,h*.7],[W*1.02,h*.55]]:[p1,[W*.8,h*.42],[W*.5,h*.6],[W*.16,h*.5],[W*.3,h*.74],[W*.8,h*.7]]),w=t=>seg(t,340,t1-50)**1.8;
+return fx0(ms=>{pegs.forEach((p,i)=>{const t=Math.max(0,ms-60-i*50),x=p[0]+(i?.09:-.09)*t,y=p[1]-.34*t+.0013*t*t,a=t*.012*(i?1:-1);if(y<h+30)o.path([[x-14*Math.sin(a),y-14*Math.cos(a)],[x+14*Math.sin(a),y+14*Math.cos(a)]],3,WH)});if(ms>t1+300)bk.style.color=''},(q,t)=>{const u=q*(1-w(t));return blend(line(u),loose(u),soft(seg(t-(1-q)*120,50,400)))},t=>t<420?.016:.03)};
+/* One take, except that the tape is never just faded away */
+const ONE=(a,b)=>{const big=a.querySelector('#big'),cas=b.querySelector('.cas');if(!big||!cas){const v=TAKE(a,b);if(b.querySelector('[data-m=card]')){b.rig=rig(b);fade(b.querySelectorAll('.lids'),0,260,260)}return v}
+const T=1150,[W]=size(),o=pix(),r=box(big),y=r.y+r.h/2,p1=post(box(cas));big.style.visibility='hidden';const[,,end]=TAKE(a,b);drop(cas,460,0);
+const hook=curl([p1,[p1[0]+W*.1,p1[1]+30],[W*.72,mixn(p1[1],y,.5)],[W+12,y]]),w=t=>seg(t,320,1040)**1.6,P=tape((q,t)=>{const u=q*(1-w(t));return blend([-12+u*(W+24),y],hook(u),soft(seg(t-q*120,40,330)))},()=>.034,220,.6);
+return fx(T,o,ms=>{P.to(ms);reels.fast=ms>320&&ms<1040?-1.8:0;hum(o,big,r,1-soft(seg(ms,0,320)));if(ms<1090)ink(o,P,ms<160?1:2,dye(ms))},300,()=>{end();reels.fast=0})};
+const WHY={home:'Whatever is on both screens travels to its new place. No tape is used here, so the cassette stays full.',found:'Your pick. Ben and the rest travel as before, but the recording is wound back into the empty cassette instead of fading out.',caught:'Your pick. The red screen shrinks into the cassette and fills its reels, so the tape is whole again for the next round.'};
+const FX={
+take:{name:'One take',get why(){return WHY[MO[mom].a]??WHY.home},run:ONE},
+dry:{name:'Hung out to dry',out:ms=>ROLE*soft(seg(ms,30,900)),why:'The tape is pulled out of the cassette and across the room, and the reels run down. Your card slides in on the line and stays there, swaying, for as long as you are on this screen. Hold to look and it turns on its pegs.',
+run(a,b){const T=2200;reels.fast=1.2;fade(parts(a),1,260);fade(a.querySelectorAll('.rib'),1,260);sink(a,40);relabel(b,640);fade(parts(b).filter(e=>!e.querySelector('[data-m=card]')&&!e.matches('[data-m=card]')),0,300,1350);const g=b.rig=rig(b,0),id=run;quiet(wait(950,id).then(()=>reels.fast=0));return[T,T,()=>{g.skip(T);reels.fast=0}]}},
+back:{name:'Wound back in',out:ms=>ROLE*(1-seg(ms,340,1330)**1.8),why:'The pegs pop off and the card shrinks into the small lock you can hold. The line drops, the cassette winds it in until the reels are full, and then the tape starts: the questions roll out and everyone comes up.',run:(a,b)=>takeDown(a,b,0)},
+ride:{name:'Reeled in',out:ms=>ROLE*(1-seg(ms,160,1370)**1.7),why:'Nobody takes the card down. The cassette winds the line in with the card still pegged to it, pulls it across the room and swallows it. Then the tape starts.',run:(a,b)=>takeDown(a,b,1)},
+tight:{name:'Pulled tight',out:ms=>.96*soft(seg(ms,46,1210))+.04*seg(ms,1260,1300),why:'The same idea with more weight. Every bit of tape spills out until the reels are bare. Then it is pulled: the end slips out, the empty cassette is knocked off the screen, and the line shivers and becomes the recording.',
+run(a,b){const T=2080,t0=1260,[W,h]=size(),o=pix(),cas=a.querySelector('.cas'),[x0,y0]=post(box(cas)),w=box(b.querySelector('#big')),yw=w.y+w.h/2;b.style.visibility='hidden';reels.fast=1.4;fade(under(b),0,350,T+150);fade(rest(a,cas),1,500,350);
+anim(cas,[{transform:'none'},{transform:'translate(2px,1px)'},{transform:'translate(-2px,0)'},{transform:'none'}],160,{iterations:7,delay:60,easing:'linear'});anim(cas,[{transform:'none',easing:'cubic-bezier(.1,.7,.4,1)'},{transform:'translate(46px,-26px) rotate(7deg)',offset:.26,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(90px,${h+60}px) rotate(38deg)`}],760,{delay:t0+20,easing:'linear',fill:'forwards'});
+const loose=q=>{const m=Math.min(1,q*9),x=W*(.5+.43*Math.sin(q*23+1)),y=h*(.3+.5*q+.14*Math.sin(q*37));return[mixn(x0,x,soft(m)),mixn(y0,y,soft(m))]};
+const P=tape((q,t)=>blend(loose(q*soft(seg(t,46,1210))),[-20+q*(W+40),yw],pull(q,t,t0,170,190)),t=>t<t0?.03:.03,280,t=>t<t0?.9:.2);
+return fx(T,o,ms=>{P.to(ms);if(ms>t0)reels.fast=0;ink(o,P,ms<t0-90?2:3,R)},T,()=>{b.style.visibility='';reels.fast=0})}},
+tight0:{name:'Pulled tight, before',why:'The version you liked, for comparison. The cassette spills its tape all over the screen in a mess of loops. Somebody has the answer: the tape snaps straight, shivers, and becomes the recording.',
+run(a,b){const T=2300,W=s.clientWidth,Hh=s.clientHeight,o=pix(),cas=a.querySelector('.cas'),[x0,y0]=post(box(cas)),w=box(b.querySelector('#big')),yw=w.y+w.h/2,parts=under(b);b.style.visibility='hidden';reels.fast=1;fade(parts,0,350,T+150);
+fade(rest(a,cas),1,500,350);fade([cas],1,200,T*.5);
+const loose=q=>{const m=Math.min(1,q*9),x=W*(.5+.43*Math.sin(q*23+1)),y=Hh*(.3+.5*q+.14*Math.sin(q*37));return[mixn(x0,x,soft(m)),mixn(y0,y,soft(m))]};
+tween(T,k=>{o.clear();if(k===1){b.style.visibility='';return}const grow=soft(seg(k,.02,.54)),p=seg(k,.56,.8)**2.2,sh=k>.8?Math.sin((k-.8)*190)*Math.exp(-(k-.8)*22)*26:0,l=[];for(let i=0;i<=260;i++){const q=i/260;if(q>grow)break;const[x,y]=loose(q);l.push([mixn(x,-20+q*(W+40),p),mixn(y,yw+sh*Math.sin(q*Math.PI*3),p)])}if(l.length>1)o.path(l,k<.5?2:k<.72||desk?3:4,R)});
+return[T,T,()=>{o.off();b.style.visibility='';reels.fast=0}]}},
+played:{name:'Played back',out:ms=>1-soft(seg(ms,560,1900)),why:'The empty cassette drops in, and the recording is pulled through it like a tape being played. As the voices go in, the questions come out underneath, one by one.',
+run(a,b){const T=2450,t0=520,t1=1900,[W]=size(),o=pix(),big=a.querySelector('#big'),r=box(big),y=r.y+r.h/2,z=r.w/big.width,cas=b.querySelector('.cas'),[px0,py]=post(box(cas));big.style.visibility='hidden';
+fade(parts(a).filter(e=>e!==big),1,260);drop(cas,520,80);unroll(b,t0);b.querySelectorAll('.rib li').forEach((e,i)=>anim(e,{opacity:[0,1],transform:['translateY(-22px)','none']},300,{delay:t0+220+i*125}));arrive(b,1300);const v=carry(a,b,['Ben'],700,120),off=pop(b,700,['Ben']);
+/* the cassette shakes while the loud part goes through */
+const sc=t=>(W-px0+60)*mixn(seg(t,t0,t1),soft(seg(t,t0,t1)),.6);let hot=t0;while(hot<t1&&r.x+big.width*.68*z-sc(hot)>px0)hot+=10;anim(cas,[{transform:'none'},{transform:'translate(3px,-2px)'},{transform:'translate(-3px,2px)'},{transform:'none'}],90,{iterations:4,delay:hot,easing:'linear',fill:'none'});
+return fx(T,o,ms=>{reels.fast=ms>t0&&ms<t1?-1.5:0;const Y=mixn(y,py,soft(seg(ms,120,560))),d=sc(ms),cut=mixn(-10,px0,soft(seg(ms,60,460))),end=W+30-d;if(end<=px0)return;ink(o,Array.from({length:81},(_,i)=>[mixn(cut,end,i/80),Y]),ms<160?1:2,ms<300?dye(ms):R);
+for(let x=0;x<big.width;x+=2){const X=r.x+x*z-d;if(X<cut||X>end)continue;const e=wave(x,big.width,40)*z*(ms>300?clamp((X-px0)/90+.12):1),u=x/big.width;if(e>z)o.path([[X,Y-e],[X,Y+e]],1,u>.68&&u<.84?R:u>.84?G:WH)}},t0,()=>{v();off();big.style.visibility='';reels.fast=0})}},
+voices:{name:'Four voices',out:ms=>1-soft(seg(ms,1480,2050)),why:'The recording splits into four voices. Each one takes a turn to speak, then settles into the outline of a suspect. The tape they stand on is wound back in.',
+run(a,b){const T=2450,t1=1060,t2=1480,[W,h]=size(),o=pix(),big=a.querySelector('#big'),r=box(big),y=r.y+r.h/2,cas=b.querySelector('.cas'),p1=post(box(cas)),d=rails(b)[0],L=d.e;big.style.visibility='hidden';
+fade(parts(a).filter(e=>e!==big),1,260);drop(cas,460,820);clipLu([d]);anim(L,{borderColor:['transparent',WH]},1,{delay:t2+80});const figs=[...L.querySelectorAll('button')];figs.forEach(u=>{flown.add(u.dataset.n);fade([u.querySelector('.fig')],0,160,t2+60);fade([u.lastElementChild],0,240,t2+120)});unroll(b,t2+120);arrive(b,t2+240);
+/* each bar of sound ends as one column of a suspect */
+const B=[];figs.forEach((u,f)=>{const q=box(u.querySelector('.fig')),n=u.dataset.n,m=N.indexOf(n),G0=m===ME&&me.every(l=>l===E)?guide:m===ME?me:own[m],c=q.w/16;for(let i=0;i<16;i++){const top=G0.findIndex(l=>l[i]!=='.');if(top<0)continue;const k=(f*16+i+.5)/64;B.push({f,x0:k*W,a:wave(Math.round(k*big.width),big.width,40)*r.w/big.width,hot:k>.68&&k<.84,x1:q.x+(i+.5)*c,w:c,y1:q.y+top*c,y2:q.y+q.h,sn:rnd(f*16+i+7),col:u.disabled?'#767678':WH})}});
+const flat=q=>[-12+q*(W+24),y],hook=along([p1,...desk?[]:[[W-8,p1[1]+30]],[desk?d.l:d.r,d.y],[desk?d.r:d.l,d.y]]),w=t=>soft(seg(t,t2,2050))**1.2,P=tape((q,t)=>{const k=soft(seg(t,60,640));if(t<t1)return[mixn(-12+q*(W+24),mixn(d.l,d.r,q),k),mixn(y,d.y,k)];return blend([mixn(d.l,d.r,desk?q:1-q),d.y],hook(q*(1-w(t))),soft(seg(t-(1-q)*200,t1,t1+300)))},()=>.03);
+return fx(T,o,ms=>{if(!desk&&ms>=t1&&!P.f){P.to(t1);P.reverse();P.f=1}P.to(ms);const Y=mixn(P[P.length>>1][1],d.y,seg(ms,700,900));reels.fast=ms>t2&&ms<2050?-1.8:0;if(ms<2070)ink(o,P,ms<160?1:2,ms<300?dye(ms):R);if(ms>t2+220)return;const k=soft(seg(ms,60,640));for(const c of B){const j=soft(seg(ms,t1-60+c.f*70,t1+200+c.f*70)),on=ms-430-c.f*170,say=on>0&&on<330?Math.sin(on/330*Math.PI):0,bob=c.a*.35+say*(c.y2-c.y1)*(.35+.65*A(Math.sin(ms*.018+c.sn*9)));
+const X=mixn(c.x0,c.x1,k),low=mixn(Y+c.a*(1-k),c.y2,j),hi=mixn(Y-mixn(c.a,Math.max(8,bob),k),c.y1,j),wd=Math.max(1,Math.ceil(mixn(1,c.w/o.z,j)));o.g.fillStyle=j>.6?c.col:c.hot&&ms<500||say>.25?R:WH;o.g.fillRect(Math.round(X/o.z-wd/2),Math.round(hi/o.z),wd,Math.max(1,Math.round((low-hi)/o.z)))}},t2+200,()=>{d.e.style.clipPath='';d.e.classList.remove('mv');big.style.visibility='';reels.fast=0})}},
+who:{name:'Who knew?',out:ms=>1-soft(seg(ms,1380,2000)),why:'The recording goes quiet and bends into a question mark, with the empty cassette as its dot. The cassette drinks the tape, and then goes to its place for the vote.',
+run(a,b){const T=2950,t0=300,t1=1380,t2=2000,[W,h]=size(),o=pix(),big=a.querySelector('#big'),r=box(big),y=r.y+r.h/2,cas=b.querySelector('.cas'),q1=box(cas),R0=desk?112:86,X=W/2,Y=h*(desk?.25:.24),cw=desk?210:170,ch=cw*62/92,cy=Y+R0*2.02+(desk?34:28)+ch/2;big.style.visibility='hidden';o.c.style.zIndex=2;
+fade(parts(a).filter(e=>e!==big),1,260);const f=document.createElement('div');f.className='fly';const e=document.createElement('div'),n=cas.cloneNode(true);n.removeAttribute('data-m');n.style.width=q1.w+'px';e.style.cssText=`left:${q1.x}px;top:${q1.y}px;width:${q1.w}px;height:${q1.h}px`;e.append(n);f.append(e);s.append(f);cas.style.visibility='hidden';const k=cw/q1.w,at=Y0=>`translate(${X-cw/2-q1.x}px,${Y0-ch/2-q1.y}px) scale(${k})`;
+anim(e,{transform:[at(h+ch),at(cy)]},520,{delay:560,easing:BACK,fill:'both'});anim(e,{transform:[at(cy),`translate(0px,0px) scale(1)`]},640,{delay:t2+40,easing:IO,fill:'forwards'});
+const S=[[X,cy],[X,cy-ch*.3],...[[0,2.02],[0,1.5],[.12,1.16],[.66,.68],[1,.02],[.72,-.7],[0,-1],[-.74,-.72],[-1,-.02]].map(([i,j])=>[X+i*R0,Y+j*R0])],Q=curl(S),gap=(cy-Y-R0*2.02)/Q.len;
+const P=tape((q,t)=>blend([W+12-q*(W+24),y],Q(Math.max(0,gap+q*(1-gap)-1.02*soft(seg(t,t1,t2))**1.25)),pull(1-q,t,t0,260,260)),t=>t<t1?.019:.032);
+const off=pop(b,t2+260);unroll(b,t2+520);arrive(b,t2+420);
+return fx(T,o,ms=>{P.to(ms);reels.fast=ms>t1&&ms<t2?-1.8:0;hum(o,big,r,1-soft(seg(ms,0,t0)));if(ms<t2+20)ink(o,P,Math.round(mixn(2,desk?6:5,soft(seg(ms,t0+120,t0+480)))),ms<300?q=>dye(ms)(1-q):R)},t2+400,()=>{off();f.remove();cas.style.visibility=big.style.visibility='';reels.fast=0})}},
+wound:{name:'Wrapped until it’s red',out:ms=>.9*soft(seg(ms,120,820))+.1*seg(ms,1180,1400),why:'The cassette is emptied to do it. The player goes straight to their place in the next screen while the tape winds round them. Then the loops stretch out past the edges and thicken until the tape itself is the red screen.',
+run(a,b){const T=2500,t0=1180,N=9,[W,h]=size(),under=pix(),o=pix(),cas=a.querySelector('.cas'),p0=post(box(cas)),lu=a.querySelector('.lu'),me=lu.querySelector('[data-n=Cleo]'),e=b.querySelector('[data-m=Cleo]'),g=b.querySelector('.bg'),mug=b.querySelector('.mug'),RED='#e6321f';under.c.style.zIndex=2;reels.fast=1;
+fade(parts(a),1,240);fade(a.querySelectorAll('.rib,.bk'),1,240);clipLu(rails(a));const pk=lu.querySelector('.pick');anim(pk,{transform:['none','translateY(110%)']},300,{easing:IN,fill:'both'});
+lu.querySelectorAll('button').forEach((u,i)=>u===me?fade([u.lastElementChild],1,120):anim(u,{transform:['none','translateY(130%)']},300,{delay:i*30,easing:IN,fill:'both'}));anim(lu,{borderColor:[WH,'transparent']},140,{delay:330,fill:'both'});
+const v=carry(a,b,['Cleo'],820,60),f=[...s.querySelectorAll('.fly')].pop();let c=box(f.firstChild);const r1=box(e);
+/* the loops: the near half passes in front of the player, the far half behind */
+const helix=(q,t)=>{const k=pull(.5,t,t0-330,0,160),wide=soft(seg(t-A(q-.5)*160,t0,t0+330)),lead=.1;if(q<lead){const u=q/lead,[x,y]=helix(lead,t);return blend([mixn(p0[0],x,u),mixn(p0[1],y,u)-Math.sin(u*Math.PI)*40],[-W*.4,mixn(-60,y,u)],wide)}
+const u=(q-lead)/(1-lead),th=-.6+u*Math.PI*2*N,cx=c.x+c.w/2,rx=mixn(c.w*mixn(.66,.44,k),W*1.15,wide),ry=mixn(c.w*.05,3,wide),y0=c.y+c.h*.2,y1=c.y+c.h*.95,H0=h/N;return[mixn(cx,W/2,wide)+rx*Math.cos(th),mixn(mixn(y0,y1,u),H0*(u*N+.1),wide)+ry*Math.sin(th)]};
+const front=q=>{const u=(q-.1)/.9;return q>.1&&Math.sin(-.6+u*Math.PI*2*N)>0};
+const P=tape(helix,()=>.03,320,.34),line=(q,t)=>q<soft(seg(t,120,t0-360));
+fade([g],0,1,t0+790);anim(mug,{backgroundColor:['transparent','transparent']},1);mug.style.background='none';fade(kids(b).filter(q=>q!==mug&&!q.contains(mug)),0,260,t0+760);
+return fx(T,{clear(){o.clear();under.clear()},off(){o.off();under.off()}},ms=>{c=box(f.firstChild);P.to(ms);const a1=seg(ms,t0+60,t0+300);o.c.style.opacity=1-a1;if(a1<1)ink(o,P,2,R,q=>line(q,ms)&&(front(q)||q<=.1));if(ms<t0+420)ink(under,P,2,R,q=>line(q,ms));
+if(ms>t0+160&&ms<t0+800){const g1=under.g,H0=under.h/N;g1.fillStyle=RED;for(let i=0;i<N;i++){const k=soft(seg(ms-A(i-(N-1)/2)*45,t0+180,t0+560)),t=(H0+1)*k;if(t<1)continue;g1.fillRect(0,Math.round((i+.5)*H0-t/2),under.w,Math.ceil(t))}}
+if(ms>t0+600)cas.style.visibility='hidden';if(ms>t0+800){mug.style.background='';v()}},t0+520,()=>{v();mug.style.background='';reels.fast=0})}},
+};
+/* the seven changes in a round, and the versions of each: the first is the one the user picked */
+const MO=[['home','lobby','Entering the room','take'],['lobby','role','Getting a role','dry'],['role','ask','Starting the questions','back','ride'],['ask','found','The word is found','tight','tight0'],['found','vote','Starting the vote','take','played','voices','who'],['vote','caught','Catching the Insider','wound'],['caught','lobby','Back to the lobby','take']].map(([a,b,name,...v])=>({a,b,name,v,on:v[0]}));
+let cur=null,mom=0,tidy=null,busy=null;
+const make=k=>{const c=document.createElement('div');c.className='c'+(SC[k].red?' red':'')+(desk?' '+DK[k][0]:'');c.dataset.sc=k;c.innerHTML=(SC[k].red?'<i class="bg"></i>':'')+(desk?DK[k][1]():SC[k].html());paintK(c);return c};
+const paintK=r=>{r.querySelectorAll('canvas[data-k]').forEach(c=>{c.getContext('2d').clearRect(0,0,c.width,c.height);P[c.dataset.k](px(c.getContext('2d')),c.width,c.height,c.dataset)});r.querySelectorAll('canvas[data-cas]').forEach(drawCas)};
+/* finish whatever is running, so a quick tap never leaves the screen half changed */
+const settle=()=>{run++;[...live].forEach(a=>{try{a.finish()}catch{}});tidy?.();tidy=null;s.querySelectorAll('.fly').forEach(f=>f.remove());const l=s.querySelectorAll('.c');for(let i=0;i<l.length-1;i++)l[i].remove();reels.fast=0;reels.gx=0;reels.o=SC[cur]?.o??0;flown.clear()};
+const still=k=>{settle();s.querySelectorAll('.c').forEach(c=>c.remove());s.append(make(k));reels.v=SC[k].v;reels.o=SC[k].o??0;cur=k;if(k==='role')SC.role.enter(s.querySelector('.c'))};
+function go(k,o={}){settle();const id=run,a=s.querySelector('.c'),b=make(k),from=cur;cur=k;
+const v0=reels.v,v1=SC[k].v,o0=reels.o,o1=SC[k].o??0;b.querySelectorAll('.a').forEach(()=>{});a.inert=true;s.append(b);
+if(k==='ask'||k==='vote'){const ol=b.querySelector('ol');ol.scrollTop=0}
+let ms,lead,end;const mi=MO.findIndex(m=>m.a===from&&m.b===k),fx=mi<0?'take':MO[mi].on;if(mi>=0)mom=mi;
+if(calm){anim(b,{opacity:[0,1]},160,{keep:1,easing:'linear'});anim(a,{opacity:[1,0]},160,{keep:1,easing:'linear',fill:'both'});[ms,lead,end]=[170,0,()=>{}];reels.v=v1;reels.o=o1}
+else{[ms,lead,end]=FX[fx].run(a,b);tween(ms,q=>{if(id===run){reels.v=v0+(v1-v0)*inout(q);reels.o=q===1?o1:FX[fx].out?.(q*ms)??o0+(o1-o0)*inout(q)}})}
+tidy=()=>{end();a.remove()};SC[k].enter?.(b,lead);
+busy=quiet(wait(ms,id).then(()=>{tidy?.();tidy=null;const f=b.querySelector('.hold,[data-go],#askit,[data-v]');if(a.contains(document.activeElement)||o.focus)f?.focus({preventScroll:true})}));
+ctl();if(auto)quiet(wait(ms+300,id).then(()=>SC[k].act(id)).then(()=>{}));}
+
+/* ---------- controls ---------- */
+const chips=(h,l,on)=>$(h).innerHTML=l.map(([k,n])=>`<button data-x="${k}" aria-pressed="${k===on}">${n}</button>`).join('');
+function ctl(){const keep=document.activeElement?.closest?.('.opts'),x=document.activeElement?.dataset?.x;chips('#lay',[['1','Computer'],['0','Phone']],desk?'1':'0');chips('#mom',MO.map((m,i)=>[String(i),m.name]),String(mom));chips('#ver',MO[mom].v.map(k=>[k,FX[k].name]),MO[mom].on);chips('#speed',[['1','Normal'],['0.5','Half'],['0.2','Slow']],String(rate));
+
+$('#why').innerHTML=`<b>${FX[MO[mom].on].name}</b>${FX[MO[mom].on].why}`;$('#all').textContent=auto?'Stop':'Play all';$('#all').setAttribute('aria-pressed','false');if(keep)keep.querySelector(`[data-x="${x}"]`)?.focus({preventScroll:true})}
+/* on a small window, bring the phone into view */
+const view=()=>{if(innerWidth<=800||desk)s.scrollIntoView({block:desk?'nearest':'start',behavior:calm?'auto':'smooth'})};
+const replay=()=>{const m=MO[mom];auto=false;view();still(m.a);const id=run;
+/* start from how the screen looks at that point in a real round */
+if(m.a==='lobby')s.querySelector('#cnt').textContent=5;if(m.a==='vote')pick('Cleo');if(m.a==='ask'){const c=s.querySelector('.c');c.querySelector('ol').innerHTML=log.map(row).join('');c.querySelector('.ask').style.visibility='hidden';turnTo(c,'Ben')}
+ctl();quiet(wait(m.a==='vote'?900:600,id).then(()=>go(m.b)))};
+$('#lay').onclick=e=>{const k=e.target.dataset.x;if(!k||desk===(k==='1'))return;auto=false;desk=k==='1';fit();still(cur);ctl()};addEventListener('resize',fit);
+$('#mom').onclick=e=>{const k=e.target.dataset.x;if(!k)return;mom=+k;replay()};
+$('#ver').onclick=e=>{const k=e.target.dataset.x;if(!k)return;MO[mom].on=k;if(auto)return ctl();replay()};
+$('#speed').onclick=e=>{const k=e.target.dataset.x;if(!k)return;rate=+k;live.forEach(a=>a.playbackRate=rate);ctl()};
+$('#replay').onclick=replay;
+$('#next').onclick=()=>{auto=false;view();go(ORD[(ORD.indexOf(cur)+1)%ORD.length])};
+$('#all').onclick=()=>{if(auto){auto=false;settle();ctl();return}auto=true;view();still('home');mom=0;ctl();const id=run;quiet(wait(300,id).then(()=>SC.home.act(id)))};
+$('#calm').checked=calm;$('#calm').onchange=e=>{calm=e.target.checked;replay()};
+/* phone */
+s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('[inert]'))return;if(e.isTrusted&&auto){auto=false;run++;ctl()}
+if(b.dataset.go)go(b.dataset.go);else if(b.id==='askit'){b.disabled=true;quiet(asking(run))}else if('v'in b.dataset)pick(b.dataset.n);else if(b.id==='cast')b.dataset.n2==='Cleo'?go('caught'):wrong(b)});
+const wrong=b=>{b.textContent='This demo only catches Cleo';anim(b,{transform:['translateX(-6px)','translateX(6px)','none']},220)};
+const held=on=>{if(on&&auto){auto=false;run++;ctl()}look(on);if(!on){const id=run;quiet(wait(900,id).then(()=>cur==='role'&&go('ask')))}else if(!tidy)run++};
+let down=false;
+s.addEventListener('pointerdown',e=>{if(e.target.closest('#hold')){down=true;held(true)}});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(down){down=false;held(false)}});
+s.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter')s.querySelector('#askit')?.click();if(e.target.id==='hold'&&/^( |Enter)$/.test(e.key)){e.preventDefault();if(!down){down=true;held(true)}}});
+s.addEventListener('keyup',e=>{if(down&&/^( |Enter)$/.test(e.key)){down=false;held(false)}});
+s.addEventListener('contextmenu',e=>{if(e.target.closest('#hold'))e.preventDefault()});
+/* the eyes on the title screen follow the pointer, and blink now and then */
+addEventListener('pointermove',e=>{if(cur!=='home'||calm||auto)return;const r=s.querySelector('.cas')?.getBoundingClientRect();if(!r)return;const c=v=>Math.round(Math.max(-2,Math.min(2,v/110)));reels.gx=c(e.clientX-r.left-r.width/2);reels.gy=c(e.clientY-r.top-r.height/2)});
+/* one loop turns the reels: small ones turn faster, as on a real cassette */
+let lt=performance.now(),key0='';
+const loop=n=>{const dt=Math.min(50,n-lt)*rate/1000;lt=n;const move=calm?0:reels.fast?reels.fast*90:tidy?0:cur==='ask'||cur==='vote'?9:cur==='home'?0:0;const a=rad(reels.v*(1-reels.o),7,13.6),b=rad((1-reels.v)*(1-reels.o),7,13.6);reels.l+=move/a*dt;reels.r+=move/b*dt;if(cur==='ask'&&!calm&&!reels.fast)reels.v=Math.max(.4,reels.v-dt*.004);
+const bt=n%4200;reels.blink=calm||cur!=='home'?0:bt<90?bt/90:bt<220?Math.max(0,1-(bt-90)/130):0;
+const k=[reels.v.toFixed(3),reels.o.toFixed(3),reels.l.toFixed(2),reels.r.toFixed(2),reels.blink.toFixed(2),reels.gx,reels.gy,s.querySelectorAll('[data-cas]').length,cur].join();if(k!==key0){key0=k;s.querySelectorAll('canvas[data-cas]').forEach(drawCas)}requestAnimationFrame(loop)};
+fit();still('home');ctl();requestAnimationFrame(loop);document.fonts.ready.then(()=>paintK(s));
+}</script></body></html>

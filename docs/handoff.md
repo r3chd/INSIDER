@@ -16,8 +16,8 @@ each phase. It describes the present, and [`journey.md`](journey.md) holds the h
 | Phase | Status | Target |
 |---|---|---|
 | 1. Setup | Built and reviewed. **Not online yet**, see below | 4 January |
-| 2. Design | Screen drafts started | 7 January |
-| 3. Rooms | Not started. Can overlap with phase 2 | 10 January |
+| 2. Design | Look chosen, components not built | 7 January |
+| 3. Rooms | Next: write the plan. Can overlap with phase 2 | 10 January |
 | 4. Core game | Not started | 14 January, playable |
 | 5. The Tape | Not started | 20 January |
 | 6. Release | Not started | 24 January |
@@ -38,10 +38,12 @@ If time runs short, The Tape moves to after the release. Tests and reconnection 
 
 Done when both of us have approved the look and the basic components exist in `client/`.
 
-1. Agree on the screen drafts, and on a name for the game. The drafts stay outside the repository until
-   then. Once approved, they go in `docs/designs/`.
-2. Write down the colours, type, spacing, and component list in `docs/designs/`.
-3. Build the basic components in React and Tailwind: button, panel, card, text field, timer.
+The look is written down in [Look and motion](designs/2027-01-02-look-and-motion.md), with two pages to
+open in a browser. It is what we build from for now. Only one of us has confirmed it so far, and work on
+rooms doesn't need to wait for the other.
+
+1. Get the second approval, and agree on a name for the game.
+2. Build the basic components in React and Tailwind: button, panel, card, text field, timer.
 
 **Already decided**
 
@@ -53,16 +55,15 @@ Done when both of us have approved the look and the basic components exist in `c
 - Blackout (white on black) is the base, using the second draft's layout, not the one from our own sketch.
 - It is built around a tape: a cassette as the timer, and questions on a strip of tape. The cassette is
   see-through, with a digital display, and its tape winds from one reel to the other as time runs out.
-  Keep it minimal. The eighth draft has the simplified version.
+  Keep it minimal.
 - The Insider's symbol is an eyeball, for now.
-- The fonts are Jersey 20 for titles and IBM Plex Mono for text **(proposed)**. Jersey 10 with VT323 was
-  the other choice.
+- The fonts are Jersey 20 for titles and IBM Plex Mono for text.
 - Players draw themselves on a 16 by 16 canvas, over a grey figure as a guide. The rules are in section 3
   of the design doc.
-- Animations come later, but should be smooth and clean.
+- Animations are chosen, except the one into the vote. Build them last, after the screens work.
 - Draw our own symbols and card backs. Don't copy Insider's or Balatro's artwork.
 - CRT effects stay light behind text. Save the strong ones for titles and reveals.
-- The fixed requirements in section 8 of the design doc: phones first, keyboard use, readable
+- The fixed requirements in section 8 of the design doc: computers and phones, keyboard use, readable
   contrast, never colour alone, and reduced motion.
 
 **Inspiration.** Only links, because the images belong to other people and this repository is public.

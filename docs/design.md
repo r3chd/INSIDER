@@ -155,8 +155,8 @@ anything else, and never accepts an image file.
 
 **Look:** clean pixel art with CRT effects, and clean animations that support the gameplay.
 
-Phase 2 turns this into a name, colours, type, and motion through mockups that both of us approve.
-Fixed requirements: designed for phones first, usable by keyboard, readable contrast, never colour
+The colours, type, parts, and motion are in [Look and motion](designs/2027-01-02-look-and-motion.md).
+Fixed requirements: designed for both computers and phones, usable by keyboard, readable contrast, never colour
 alone to convey meaning, and reduced motion respected. CRT effects must not make text harder to read,
 and flicker or movement in them turns off with reduced motion.
 
@@ -197,5 +197,5 @@ move to the smallest paid plan (`0.5c-512mb`) before release.
 
 ## 13. Still to settle
 
-- **Name and detailed visual design:** in phase 2.
+- **Name:** in phase 2.
 - **Word list:** the current list has only about 26 words. We need a few hundred before release.

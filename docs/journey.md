@@ -253,6 +253,20 @@ the other fills, and the smaller reel turns faster. The eighth draft removes the
 such as the screws, the inner frame, and the rings around the reels. It also has the first movement test,
 which runs a five-minute round in twelve seconds.
 
+![Eight screens, four on a computer and four on a phone, including a role card pegged to a line of red tape](journey/2027-01-draft-9.png)
+
+*The design we chose, 2 January 2027: the same look on a computer and a phone, joined by one piece of tape.*
+
+The last draft was about movement. The first transitions were ordinary fades and zooms, and they felt
+disconnected. The ones that worked treated the tape as a real object with weight, so that became the rule:
+if a transition uses tape, the tape has to come out of the cassette. Your role card hangs from it, it
+snaps straight when somebody finds the word, and it wraps around the Insider until the screen is red.
+
+This draft also gave computers their own layout. Until then, most screens had been drawn for a phone.
+
+We also looked at changing the rules, and saved one idea, [Doctored Tape](designs/2027-01-02-doctored-tape.md),
+for later. The first release keeps the rules we already had, so that we can finish it.
+
 **Interface decisions so far**
 
 - **Black, white, and red only,** so that it appeals to a broad audience.
@@ -262,3 +276,6 @@ which runs a five-minute round in twelve seconds.
 - **A see-through tape as the theme and the timer,** drawn with as few shapes as possible.
 - **An eyeball for the Insider,** for now.
 - **A light CRT effect,** chosen over none and strong.
+- **Computers and phones matter equally.** Phase 1 said phones first, but every screen now gets both
+  layouts.
+- **One piece of tape** joins the screens together.
