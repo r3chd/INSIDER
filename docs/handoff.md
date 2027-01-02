@@ -17,7 +17,7 @@ each phase. It describes the present, and [`journey.md`](journey.md) holds the h
 |---|---|---|
 | 1. Setup | Built and reviewed. **Not online yet**, see below | 4 January |
 | 2. Design | Look chosen, components not built | 7 January |
-| 3. Rooms | Next: write the plan. Can overlap with phase 2 | 10 January |
+| 3. Rooms | [Plan](plans/2027-01-02-rooms.md) written, waiting for review | 10 January |
 | 4. Core game | Not started | 14 January, playable |
 | 5. The Tape | Not started | 20 January |
 | 6. Release | Not started | 24 January |
@@ -77,7 +77,7 @@ rooms doesn't need to wait for the other.
 ## Keep in mind for phase 3
 
 - Render runs the old and new servers together for about a minute during a deploy. Friends joining in
-  that minute could land on different servers, so rooms need a plan for it.
+  that minute could land on different servers. The plan's answer is in its decision 6.
 - No test covers losing a connection that was already open. Add one with the reconnect work.
 
 ## Easy to trip over
