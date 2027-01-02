@@ -1,3 +1,6 @@
 dist
 package-lock.json
 *.md
+
+# Design drafts, kept as they were approved
+docs/designs/screens

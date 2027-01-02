@@ -67,6 +67,17 @@ host will be able to say so in the lobby. The active player then asks out loud a
 **I've asked** instead of typing, and the Master answers with the same buttons. The Tape records the
 player and the answer, with no question text. The game never carries audio.
 
+### Drawing yourself
+
+Players draw their own picture after entering a name, before they reach the lobby.
+
+- The canvas is 16 by 16 pixels in white, black, red, or empty. A grey head and shoulders behind it
+  shows where a person could go. It is only a guide and is never part of the drawing.
+- Drawing is optional and never holds up the game. Anyone who skips it gets the plain figure with their
+  initial, and can draw later from the lobby.
+- The browser remembers the last drawing for next time.
+- The host can remove a drawing in the lobby **(proposed)**, which puts the plain figure back.
+
 ### Timers (proposed)
 
 | Phase | Default |
@@ -87,6 +98,9 @@ during the vote so players argue over evidence. It is the same list the question
 
 The **Drift** (the word changes midway) and the **Decoy** (a player with a wrong word who thinks
 they are the Insider) come after a playtest of the core game. Each gets its own short design.
+
+**Doctored Tape** is a fuller change to the rules, [saved for later](designs/2027-01-02-doctored-tape.md).
+The first release keeps the Insider rules in section 3.
 
 ## 5. Architecture
 
@@ -134,12 +148,15 @@ Adapted from `docs/legacy/2026-08-27-reconnection-state-recovery-design.md`.
 The app is public, so names (20 characters) and questions (140) are capped, actions are rate-limited
 per connection, and text is always rendered as plain text. A host can remove a player in the lobby.
 
+A drawing is sent as exactly 256 characters, each one of four allowed values. The server rejects
+anything else, and never accepts an image file.
+
 ## 8. Interface
 
 **Look:** clean pixel art with CRT effects, and clean animations that support the gameplay.
 
-Phase 2 turns this into a name, colours, type, and motion through mockups that both of us approve.
-Fixed requirements: designed for phones first, usable by keyboard, readable contrast, never colour
+The colours, type, parts, and motion are in [Look and motion](designs/2027-01-02-look-and-motion.md).
+Fixed requirements: designed for both computers and phones, usable by keyboard, readable contrast, never colour
 alone to convey meaning, and reduced motion respected. CRT effects must not make text harder to read,
 and flicker or movement in them turns off with reduced motion.
 
@@ -162,7 +179,8 @@ and flicker or movement in them turns off with reduced motion.
 
 1. **Setup:** workspaces, TypeScript, CI, and an empty app deployed online.
 2. **Design:** name, theme, mockups, and basic components.
-3. **Rooms:** create, join by link, lobby, settings, and reconnect.
+3. **Rooms:** create, join by link, lobby, settings, and reconnect. Then drawing yourself, as its own PR,
+   with the plain figures in place until it lands.
 4. **Core game:** a full round with typed questions and the live question log.
 5. **The Tape:** the log in the vote screen, then a playtest to choose the Drift or the Decoy.
    The call option can be added any time after this.
@@ -179,5 +197,5 @@ move to the smallest paid plan (`0.5c-512mb`) before release.
 
 ## 13. Still to settle
 
-- **Name and detailed visual design:** in phase 2.
+- **Name:** in phase 2.
 - **Word list:** the current list has only about 26 words. We need a few hundred before release.

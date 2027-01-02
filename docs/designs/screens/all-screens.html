@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackout tape drafts</title>
+<meta name="claude:search" content="Eighth-draft screens for a pixel-art social deduction word game in black, white and red with a light CRT effect. One see-through cassette timer whose tape winds between two reels, with a player to try the movement, an eyeball icon for the Insider, and a working 16 by 16 pixel drawing tool. UI mockup, game design draft.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Jersey+20&display=swap" rel="stylesheet">
+<style>
+:root{--k:#0a0a0b;--w:#f4f4f2;--r:#dd2c1c;--m:#8a8a8d;--d:#3a3a3e;--pw:#f4f4f2;--pk:#0a0a0b;--pr:#dd2c1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#19191b;color:var(--w);font:500 17px/1.45 "IBM Plex Mono",ui-monospace,monospace;overflow-x:clip}
+h1,h2,h3,p,ol{margin:0;padding:0;font-weight:400}ol{list-style:none}
+canvas,svg{display:block;image-rendering:pixelated;flex:none;max-width:100%}svg{shape-rendering:crispEdges}
+.s,#parts{font:var(--bw) calc(24px*var(--b))/1.2 var(--f);font-variant-ligatures:none}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1300px;margin:auto}
+.top .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px 56px;align-items:center}.top{background:#000}.top p{max-width:54ch;margin-top:14px}.top canvas{width:100%;max-width:620px;height:auto;justify-self:center}
+h1,h2{font:400 clamp(44px,5vw,64px)/.95 "Jersey 20"}
+:focus-visible{outline:3px solid #6aa8ff;outline-offset:3px}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:52px 32px}
+figure{margin:0;width:min(390px,100%);justify-self:center;display:flex;flex-direction:column;justify-content:flex-end}figcaption{margin-bottom:12px;color:#c4c4c4;font-size:15px;line-height:1.35}figcaption b{display:block;font:400 34px/1.1 "Jersey 20";color:var(--w)}
+/* screen */
+.s{position:relative;height:800px;width:100%;overflow:hidden;background:var(--k);color:var(--w);isolation:isolate;container-type:inline-size;--bg:var(--k);--fg:var(--w)}
+.s::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(#000 0 1px,#0000 1px 3px);opacity:.17}
+.s::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(#0000 75%,#000);opacity:.45}
+.c{height:100%;padding:16px;display:flex;flex-direction:column;gap:14px}
+.grow{flex:1;min-height:0}.mid{margin-block:auto}.row{display:flex;gap:12px;align-items:center}.sp{justify-content:space-between}.st{display:grid;gap:12px}.g1{flex:1}.ctr{text-align:center}
+.t{font:var(--hw) calc(var(--x)*var(--z)*min(1px,100cqw/390))/var(--lh) var(--h);white-space:nowrap;text-shadow:-2px 0 #ff2a1a55,2px 0 #19b4ff44;-webkit-mask:var(--mask);mask:var(--mask)}
+@container(max-width:345px){.row .bk{font-size:calc(18px*var(--b))}.row .bk canvas{width:52px}.key{padding-inline:8px;gap:7px}.a{padding-inline:5px}.cas{width:186px}}
+.h{font:var(--hw) calc(34px*var(--q))/1 var(--h)}.dim{color:#b4b4b6}
+.red{--pr:#0a0a0b;--bg:#e6321f;--fg:#0a0a0b;background:var(--bg);color:var(--fg)}.red .t{text-shadow:none}
+/* keys of a tape deck */
+.key{--c:#2c2c30;--u:#000;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:4px 14px 10px;border:0;margin:0;max-width:none;font:var(--hw) calc(31px*var(--q))/1 var(--h);color:var(--w);cursor:pointer;background:var(--c);box-shadow:inset 0 -6px 0 var(--u);white-space:nowrap}
+.key:active,.key.in{padding:7px 14px;box-shadow:none}
+.key.wh{--c:var(--w);--u:#a3a3a5;color:var(--k)}.key.rd{--c:var(--r);--u:#8c170b;color:#fff}.key[disabled]{opacity:.5}
+.dot{width:16px;height:16px;background:currentColor;clip-path:polygon(25% 0,75% 0,75% 12%,88% 12%,88% 25%,100% 25%,100% 75%,88% 75%,88% 88%,75% 88%,75% 100%,25% 100%,25% 88%,12% 88%,12% 75%,0 75%,0 25%,12% 25%,12% 12%,25% 12%)}
+label{display:block}label>span{display:block;margin-bottom:4px}
+input{width:100%;height:50px;border:0;border-bottom:4px solid var(--w);background:#1e1e21;color:var(--w);font:var(--bw) calc(26px*var(--b)) var(--f);padding:0 12px}input::placeholder{color:#a5a5a8}
+/* cassette: a simple drawing with live writing on it */
+.cas{position:relative;width:248px;max-width:100%;container-type:inline-size;z-index:2;flex:0 1 auto}.cas canvas{width:100%;height:auto}.cas div{position:absolute;left:11%;right:11%;top:13%;height:33%;display:flex;align-items:center;justify-content:space-between;line-height:1;white-space:nowrap}.cas b{font:var(--hw) calc(19cqw*var(--q))/1 var(--h)}
+.cas span{display:flex;align-items:center;gap:.3em;font:var(--hw) calc(9.5cqw*var(--q))/1 var(--h);text-transform:uppercase;background:var(--r);color:#fff;padding:.16em .36em .2em}.cas .rl{width:9cqw;height:9cqw;color:var(--r);margin-right:2cqw;flex:none}.cas span .dot{width:.42em;height:.42em}
+.cas.clear div{left:10%;right:10%;top:10%;height:23%}.cas.clear b{font-size:calc(16cqw*var(--q))}.cas.clear span{font-size:calc(9cqw*var(--q))}
+.desk.ti .g{grid-template-columns:1fr 430px;gap:56px;padding:44px 52px;align-items:center}.desk.ti .cas{width:100%}.desk.ti .g>div{gap:30px}
+.wide .cas{width:320px;margin:auto}.wide{padding:14px 0 0}.top .cas{width:100%;max-width:560px;justify-self:center}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:32px 56px;align-items:center;margin-top:26px}.try .cas{width:100%}.try .ctl{display:flex;gap:18px;align-items:center;margin-top:20px}.try .key{min-width:120px}.try input{flex:1;height:44px;padding:0;border:0;background:none;accent-color:var(--r);cursor:pointer}.try h3{font:400 34px/1 "Jersey 20";margin-bottom:8px}.try li{margin-top:8px}.try ul{margin:0;padding-left:1.2em}.old{max-width:250px;margin-top:28px}.old p{margin-bottom:10px;color:#c4c4c4}
+/* the strip of tape */
+.rib{position:relative;margin:-18px 0 0;padding-top:18px;background:#161618;overflow:hidden;display:flex;flex-direction:column}
+.rib ol{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}.rib.all ol{justify-content:flex-start;overflow:auto}
+.rib li{position:relative;flex:none;display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:5px 8px 5px 10px;font-size:calc(22px*var(--b));line-height:1.1;min-height:50px}
+.rib small{display:block;font-size:calc(19px*var(--b));color:#bdbdbf}.rib li.f{background:var(--w);color:var(--k);--pw:#0a0a0b;--pk:#f4f4f2}.rib li.f small{color:#444}
+.head{position:relative;height:5px;background:var(--r);flex:none}
+.a{font:var(--hw) calc(24px*var(--q))/1 var(--h);display:flex;align-items:center;gap:6px;padding:4px 8px 5px;border:2px solid currentColor}.a.Yes{background:var(--w);color:var(--k);border-color:var(--w)}.a.Unsure{border-style:dashed}.a.Got{background:var(--r);border-color:var(--r);color:#fff}li.f .a.Yes{background:var(--k);color:var(--w);border-color:var(--k)}
+.vu{height:16px;background:linear-gradient(90deg,#0000 var(--v),#0a0a0bcc 0),repeating-linear-gradient(90deg,var(--w) 0 9px,#0a0a0b 9px 13px)}
+/* line-up */
+.lu{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),1fr);border-bottom:4px solid var(--w)}
+.lu button{position:relative;border:0;background:none;color:inherit;font:var(--bw) calc(24px*var(--b))/1 var(--f);padding:12px 0 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.lu button span{background:var(--k);width:100%;padding:5px 0;text-align:center;min-height:32px}.lu button span small{display:block;font-size:calc(19px*var(--b));color:#bdbdbf}
+.lu button.on{background:var(--w);color:var(--k);--pw:#0a0a0b;--pk:#f4f4f2}.lu button.now span{background:var(--w);color:var(--k)}.lu button.now small{color:#444}.lu button.on span{background:var(--r);color:#fff}.lu button.on small{color:#fff}.lu button[disabled]{cursor:default}.lu button[disabled] svg{opacity:.45}
+.ini{font:var(--hw) calc(9.5px*var(--q)) var(--h);text-anchor:middle}.free{display:grid;place-items:center;width:64px;height:64px;border:2px dashed #77777a;color:#b4b4b6}
+/* words as cassette spines on a shelf */
+.spine{display:grid;grid-template-columns:54px 1fr auto;align-items:center;width:calc(100% - 22px);min-height:96px;border:3px solid var(--m);background:#1b1b1e;color:var(--w);font:inherit;padding:0 12px 0 0;text-align:left;cursor:pointer;gap:12px;margin-bottom:-3px}.spine i{align-self:stretch;display:grid;place-items:center;font:var(--hw) calc(40px*var(--q))/1 var(--h);border-right:3px solid var(--m)}
+.spine b{font:var(--hw) calc(44px*var(--q))/1 var(--h)}.spine[aria-pressed=true]{translate:22px 0;background:var(--w);color:var(--k);border-color:var(--w)}.spine[aria-pressed=true] i{background:var(--r);color:#fff;border-color:var(--r)}
+.card{position:relative;width:250px;background:#000;border:4px solid var(--w);outline:2px solid #000;padding:10px 10px 16px;margin:auto;text-align:center}.card svg{margin:20px auto 22px}.card p{margin:8px 4px 0;font-size:calc(23px*var(--b));line-height:1.05}.card .t{mask:none;-webkit-mask:none;font-size:calc(50px*var(--z));margin-top:12px}
+.bk{display:block;flex:none;white-space:nowrap;border:0;background:none;padding:0;color:inherit;font:var(--bw) calc(20px*var(--b))/1 var(--f);cursor:pointer}.bk canvas{width:70px;margin-inline:auto;height:auto;border:3px solid var(--w);margin-bottom:6px}
+.dymo{display:inline-block;background:var(--w);color:var(--k);padding:4px 14px;font:var(--hw) calc(50px*var(--q))/1 var(--h);border-block:4px solid #b5b5b7}
+.mug{position:relative;flex:1;min-height:0;margin:0 -16px;background:repeating-linear-gradient(#0000 0 37px,var(--ln,#55555a) 37px 40px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden}.mug>svg{margin-bottom:74px}.mug .pla{position:absolute;bottom:14px;background:var(--w);color:var(--k);border:4px solid var(--k);padding:8px 22px 6px;text-align:center;min-width:244px}.mug .ht{position:absolute;left:14px;top:0;font:var(--bw) calc(22px*var(--b))/40px var(--f)}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font-size:calc(21px*var(--b));line-height:1}.four>div{display:grid;justify-items:center;gap:4px}
+.bleed{margin:-16px -16px 0;width:calc(100% + 32px);max-width:none;height:auto}
+/* computer */
+.scroll{overflow-x:auto;padding-bottom:18px}.desk{width:1220px;height:700px}.desk .g{height:100%;display:grid;grid-template-columns:372px 1fr;gap:32px;padding:22px}.desk .g>div{display:flex;flex-direction:column;min-height:0}.desk .cas{width:372px}.desk main{display:flex;flex-direction:column;gap:18px}.desk .lu{flex:1;min-height:0}.desk .lu button{gap:22px}.desk .lu button{font-size:calc(30px*var(--b))}.desk .lu span small{font-size:calc(23px*var(--b))}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:40px 48px;margin-top:24px}.parts h3{font:var(--hw) calc(34px*var(--q))/1 var(--h);margin-bottom:14px}.parts .four{gap:18px 8px}.wrap{display:flex;flex-wrap:wrap;gap:12px}
+/* drawing yourself */
+.pad{image-rendering:auto;width:100%;height:auto;cursor:crosshair;touch-action:none;background:#000}.tl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}.tl button{font:inherit;font-size:calc(22px*var(--b));line-height:1;color:inherit;background:#2c2c30;border:0;min-height:46px;padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}.tl button[aria-pressed=true]{background:var(--w);color:var(--k)}.tl button[disabled]{opacity:.5}.sw{width:18px;height:18px;flex:none;border:2px solid #8a8a8d}
+.see{display:flex;align-items:end;gap:14px}.see .inv{background:var(--w);--pw:#0a0a0b;--pk:#f4f4f2;padding:4px 4px 0}.desk.dr .g{grid-template-columns:656px 1fr}.desk.dr .tl button{min-height:56px;font-size:calc(26px*var(--b))}
+</style></head><body>
+<header class="band top"><div class="in"><div><h1>The see-through tape</h1><p>You can see the tape wind from one reel to the other as time runs out. This draft takes out some of the small parts around it.</p><p>The Insider’s icon is the eyeball.</p><p class="dim">Names, words and the title are samples.</p></div><div id="hero" style="display:contents"></div></div></header>
+<section class="band"><div class="in"><h2>Watch it run</h2><p style="max-width:62ch;margin-top:12px">A rough test of the movement. Press Play to run five minutes in twelve seconds, or drag the slider.</p><div class="try"><div><div id="demo"></div><div class="ctl"><button class="key rd" id="play">Play</button><input type="range" id="seek" min="0" max="300" value="0" aria-label="Time used, in seconds"></div></div><div><h3>What moves</h3><ul><li>The left reel empties and the right one fills.</li><li>A small reel turns faster than a full one, as on a real cassette.</li><li>During a round, the only red on the cassette is the tape and the label.</li></ul><div class="old" id="old"></div></div></div></div></section>
+<section class="band"><div class="in"><h2>Draw yourself</h2><p style="max-width:62ch;margin-top:12px">This one works. There’s a phone version further down.</p><div id="drawdesk" style="margin-top:22px"></div></div></section>
+<section class="band"><div class="in"><h2>On a computer</h2><div id="desks"></div></div></section>
+<section class="band"><div class="in"><h2>On a phone</h2></div><div class="in phones" style="margin-top:28px" id="phones"></div></section>
+<section class="band" style="background:#000"><div class="in"><h2>The parts</h2><div class="parts" id="parts"></div></div></section>
+<script>{
+const $=s=>document.querySelector(s),A=Math.abs,H=Math.hypot;
+const K='#0a0a0b',W='#f4f4f2',R='#dd2c1c',M='#8a8a8d',G='#4a4a4f';
+const rnd=n=>{const k=Math.sin(n*12.9898)*43758.5453;return k-Math.floor(k)};
+const grid=f=>Array.from({length:13},(_,j)=>Array.from({length:13},(_,i)=>f(i-6,j-6)?'x':'.').join('')).join('|');
+const art={keyhole:grid((x,y)=>x*x+(y+2)*(y+2)<14||y>0&&y<7&&A(x)<=1+(y>>1)),
+bubble:'.xxxxxxxxxxx.|xxxxxxxxxxxxx|xxxxxxxxxx.xx|xxxxxxxxx..xx|xx.xxxxx..xxx|xx..xxx..xxxx|xxx..x..xxxxx|xxxx...xxxxxx|xxxxx.xxxxxxx|.xxxxxxxxxxx.|..xxx........|..xx.........|..x..........',
+lens:'..xxxxx......|.xxxxxxx.....|xxx...xxx....|xx.....xx....|xx.....xx....|xx.....xx....|xxx...xxx....|.xxxxxxxx....|..xxxxxxxx...|.......xxxx..|........xxxx.|.........xxxx|..........xx.',
+follow:grid((x,y)=>{const f=a=>x-a+A(y)>=0&&x-a+A(y)<3&&A(y)<6;return f(0)||f(6)}),
+Yes:'......xx|.....xxx|x...xxx.|xx.xxx..|xxxxx...|.xxx....|..x.....',No:'xx...xx|xxx.xxx|.xxxxx.|..xxx..|.xxxxx.|xxx.xxx|xx...xx',Unsure:'.xxxx.|xx..xx|....xx|...xx.|..xx..|......|..xx..',Got:'xx.xx|xx.xx|xx.xx|xx.xx|.....|xx.xx|xx.xx'};
+const svg=(s,z,c='')=>{const r=s.split('|'),w=r[0].length,h=r.length,q=Math.max(w,h),X=(q-w)/2,Y=(q-h)/2;let o='';r.forEach((l,y)=>{for(const m of l.matchAll(/x+/g))o+=`M${m.index+X} ${y+Y}h${m[0].length}v1h-${m[0].length}z`});return`<svg class="${c}" aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 ${q} ${q}"><path fill="currentColor" d="${o}"/></svg>`};
+const N=['Ava','Ben','Cleo','Dev','Esme','Finn','Gia','Hugo'];
+/* players: 16x16 squares of w (white), k (black), r (red) and . (empty) */
+art.keyhole=grid((x,y)=>x*x+y*y<43&&!(x*x+(y+2)*(y+2)<6||y>=0&&y<5&&A(x)<=(y>2?1:0)));
+const g15=f=>Array.from({length:15},(_,j)=>Array.from({length:15},(_,i)=>f(i-7,j-7)?'x':'.').join('')).join('|');
+Object.assign(art,{
+ball:g15((x,y)=>{const e=H(x-1,y-1);return H(x,y)<7.5&&!(e<4.3&&!(x>=-1&&x<=0&&y>=-1&&y<=0))}),
+});
+const E='.'.repeat(16),fl=(a,f=E)=>Array.from({length:16},(_,i)=>a[i]||f),F='.....wwwwww.....',C='......wwww......',BD=[E,'....wwwwwwww....','..wwwwwwwwwwww..','.wwwwwwwwwwwwww.','.wwwwwwwwwwwwww.','.wwwwwwwwwwwwww.'];
+const heads=[['.......ww.......',C,'................','.....wwwwww.....','....wwwwwwww....','....w......w....','....w.wwww.w....','....w.wwww.w....','......wwww......','......wwww......'],[E,F,F,F,'..wwwwwwwwwwww..',E,F,F,F,C],[E,F,'....wwwwwwww....','...wwwwwwwwww...','...ww......ww...',...Array(4).fill('...ww.wwww.ww...'),'...ww......ww...'],[E,C,F,'....wwwwwwww....','....wwwwwwww....','....w..ww..w....','....w..ww..w....','....wwwwwwww....',F,C],['....ww.ww.ww....','...wwwwwwwwww...','..wwwwwwwwwwww..','..wwwwwwwwwwww..','..www......www..','..ww.wwwwww.ww..','...w.wwwwww.w...','..ww.wwwwww.ww..',F,C],['.......ww.......',F,'....wwwwwwww....','...www....www...','...ww......ww...','...ww.w..w.ww...','...ww......ww...','...www....www...','....wwwwwwww....',F],[E,'.....wwwww......','....wwwwwww.....','....wwwwwwwwwww.',E,F,F,F,F,C],[E,F,'....wwwwwwww....','....wwwwwwww....','....wwwwwwww....','....wwwwwwww....',E,'...wwwwwwwwww...','....wwwwwwww....',F]];
+const figs=heads.map(h=>[...h,...BD]);
+[[1,3,'.....rrrrrr.....'],[1,7,'.....wkwwkw.....'],[2,8,'...ww.wrrw.ww...'],[4,6,'...w.wkwwkw.w...'],[4,8,'.....wwrrww.....'],[5,11,'....rrrrrrrr....'],[6,1,'.....rrrrr......'],[6,2,'....rrrrrrr.....'],[6,6,'.....wkwwkw.....']].forEach(([i,y,r])=>figs[i][y]=r);
+const guide=[E,F,...Array(5).fill('....wwwwwwww....'),F,C,E,'....wwwwwwww....','..wwwwwwwwwwww..',...Array(4).fill('.wwwwwwwwwwwwww.')],ME=3,blank=fl([]);let me=[...blank];
+const mark=(g,z)=>{const d={w:'',k:'',r:''};g.forEach((l,y)=>{for(const m of l.matchAll(/w+|k+|r+/g))d[m[0][0]]+=`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`});return`<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 16 16">${Object.entries(d).map(([c,p])=>p?`<path fill="var(--p${c})" d="${p}"/>`:'').join('')}</svg>`};
+const edge=g=>g.map((l,y)=>[...l].map((c,x)=>c!=='.'&&[[1,0],[-1,0],[0,-1]].some(([a,b])=>(g[y+b]?.[x+a]??'.')==='.')?'w':'.').join(''));
+let own=figs.map(g=>[...g]);
+const P={
+cas(p,w,h,o){const v=+o.v,old=o.t==='old',X=(x0,y0,x1,y1,f)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)p(x,y,f)};
+const shell=(f,l)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const m=Math.min(x,w-1-x),n=Math.min(y,h-1-y);if(m+n>1)p(x,y,m<1||n<1||m+n===2?l:f)}};
+const rad=(l,a,b)=>Math.sqrt(a*a+(b*b-a*a)*l);
+/* a reel: wound tape with faint rings, then a toothed hub, or an eyeball */
+const reel=(cx,cy,r,turn)=>{if(!old)r=Math.round(r-.5)+.5;for(let b=-20;b<=20;b++)for(let a=-20;a<=20;a++){const x=cx+a,y=cy+b,d=H(a,b);if(d<r)p(x,y,old&&Math.round(d)%3===1&&d>6?'#3b3b40':G);
+if(o.e){const q=H(a,b-1);if(d<8)p(x,y,W);if(q<4.64)p(x,y,R);if(q<2.64)p(x,y,K);if(a<0&&a>-3&&b<=0&&b>-2)p(x,y,W)}
+else if(old){if(d<5.6)p(x,y,W);if(d<3.9)p(x,y,K);if(a===0&&A(b)===3||A(b)===0&&A(a)===3||A(a)===2&&A(b)===2)p(x,y,W)}
+else{if(d<6)p(x,y,W);if(d<4.3)p(x,y,K);if(d<4.3&&d>2.4&&Math.cos(6*(Math.atan2(b,a)-turn))>.25)p(x,y,W)}}};
+const S='#232327',D='#3a3a3e';
+const line=(x0,y0,x1,y1,f)=>{const n=Math.max(A(x1-x0),A(y1-y0),1);for(let k=0;k<=n;k++)p(Math.round(x0+(x1-x0)*k/n),Math.round(y0+(y1-y0)*k/n),f)};
+const Z='#1b1b20',L='#5d5d64',y=36,cx=22,a=rad(v,7,13.6),b=rad(1-v,7,13.6);shell(Z,W);
+if(old){/* inner wall, posts and the plate the tape runs past */
+for(let x=4;x<w-4;x++){p(x,3,D);p(x,h-4,D)}for(let y=4;y<h-4;y++){p(3,y,D);p(w-4,y,D)}
+/* display, its ribbon cable and the chip */
+X(7,5,w-8,20,L);X(8,6,w-9,19,K);for(let k=0;k<4;k++)X(w/2-4+k*2,21,w/2-4+k*2,30,k===1?R:L);X(w/2-6,31,w/2+5,39,L);X(w/2-5,32,w/2+4,38,K);for(let k=0;k<4;k++){p(w/2-7,32+k*2,M);p(w/2+6,32+k*2,M)}X(w/2-3,34,w/2-2,34,W);
+}else{
+/* light on the plastic, behind the parts so it never crosses the writing or the eyes */
+for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const g=x+y*.8;if(g>38&&g<50)p(x,y,'#2c2c32')}
+/* display, cable and chip */
+X(7,5,w-8,20,L);X(8,6,w-9,19,K);for(const k of[-3,2])X(w/2+k,21,w/2+k,30,L);X(w/2-5,31,w/2+4,38,L);X(w/2-3,33,w/2-2,34,W)}
+if(old)for(const q of[cx,w-1-cx])for(let j=-15;j<16;j++)for(let i=-15;i<16;i++){const d=H(i,j);if(d>=14&&d<15&&y+j>21)p(q+i,y+j,D)}
+/* the turn comes from how much tape has gone past, so small reels turn faster */
+reel(cx,y,a,8*(13.6-a));reel(w-1-cx,y,b,8*(b-7));
+line(cx-Math.round(a),y,6,h-9,R);line(w-1-cx+Math.round(b),y,w-7,h-9,R);X(8,h-6,w-9,h-6,R);
+for(const x of[7,w-8])for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(A(i)+A(j)<4)p(x+i,h-8+j,i||j?W:K);
+if(old){X(w/2-6,h-9,w/2+5,h-9,L);X(w/2-3,h-8,w/2+2,h-7,W);for(const x of[24,w-25]){X(x-1,h-10,x+1,h-8,L);p(x,h-9,Z)}
+/* light across the plastic, in front of everything */
+for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const g=x+y*.8;if(g>36&&g<47||g>51&&g<54)p(x,y,'#ffffff1f')}}
+},
+big(p,w,h){for(let x=0;x<w;x+=2){const u=x/w,a=u>.68&&u<.84?h*.46*(.65+.35*rnd(x)):h*.16*rnd(x)*Math.sin(u*9)**2+.6;for(let y=0;y<h;y++)if(A(y-h/2+.5)<a)p(x,y,u>.68&&u<.84?R:u>.84?G:W)}},
+back(p,w,h){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const d=A(x-w/2+.5),e=y-h/2+.5,r=H(d,e+3);if(e>-2&&e<7&&d<7&&!(d<1&&e>0&&e<4)||e<=-3&&r<5.2&&r>3||e>-3.1&&e<=-2&&d<5.2&&d>3)p(x,y,W)}},
+mess(p,w,h){for(let y=0;y<h-4;y++){const f=v=>Math.round(w/2+Math.sin(v*.28)*Math.min(9,v*.6)),a=f(y),b=f(y+1);for(let x=Math.min(a,b);x<=Math.max(a,b)+1;x++)p(x,y,W)}},
+noise(p,w,h){for(let y=0;y<h;y++){const s=y>16&&y<21||y>41&&y<43?.85:.05+.25*rnd(y>>2);for(let x=0;x<w;x++)if(rnd((x>>1)*1.7+y*311.3)<s)p(x,y,rnd((x>>1)+y*9)>.5?W:M)}}};
+const key=(x,y,r)=>x*x+y*y<r*r||y>0&&y<r*2.7&&A(x)<r*.42+y*.2;
+const cv=(k,w,h,o={},c='',s='')=>`<canvas class="${c}" style="${s}" data-k="${k}" width="${w}" height="${h}" aria-hidden="true" ${Object.entries(o).map(([a,b])=>b===undefined||b===false?'':`data-${a}="${b===true?1:b}"`).join(' ')}></canvas>`;
+const paint=r=>r.querySelectorAll('canvas[data-k]').forEach(c=>{const o=c.dataset;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);P[o.k]((x,y,f)=>{g.fillStyle=f;g.fillRect(x,y,1,1)},c.width,c.height,o)});
+let sel='Cleo';
+const init=(n,z,c='')=>mark(guide,z).replace('</svg>',`<text class="ini sm" x="8" y="7.4" fill="var(--pk)">${n[0]}</text></svg>`);
+const who=(n,z=32,o={})=>{const i=N.indexOf(n),g=i===ME?me:own[i],e=i===ME&&g.every(r=>r===E);return o.o?mark(edge(e?guide:g),z):o.g?`<i style="--pw:#4a4a4f">${mark(guide,z)}</i>`:e?init(n,z):mark(g,z)},body=who;
+const log=[['Ben','Is it alive?','No'],['Cleo','Would you find it outdoors?','Yes'],['Dev','Is it bigger than a house?','Yes'],['Esme','Is it made by people?','No'],['Ben','Is it a tree?','No'],['Cleo','Is it hot?','Yes'],['Dev','Is it the sun?','No'],['Esme','Can you stand on it?','Unsure'],['Ben','Is it a volcano?','Got']];
+const pic=(n,z=20)=>svg(art[n],z),dot='<i class="dot"></i>';
+const btn=(t,c='',i='',x='')=>`<button class="key ${c}" ${x}>${i}${t}</button>`;
+const t=(s,x)=>`<div class="t" style="--x:${x}">${s}</div>`;
+const ans=a=>`<span class="a ${a}">${pic(a,15)}${a==='Got'?'That’s it':a}</span>`;
+const cas=(b,s,v,o={})=>`<div class="cas clear">${cv('cas',92,62,{v,t:o.t,e:o.e})}<div><b class="${b.length>4?'l':''}">${b}</b>${o.e?'<i class="dot rl"></i>':`<span>${s==='Room'?'':dot}${s}</span>`}</div></div>`;
+const rib=(l,o={})=>`<div class="rib grow ${o.f?'all':''}"><ol ${o.f?'tabindex="0" aria-label="The tape"':''}>${l.map(([p,q,a],i)=>{const f=o.f===p||o.f2===p;return`<li class="${f?'f':''}">${who(p)}<span><small>${p}</small>${q}</span>${ans(a)}</li>`}).join('')}</ol>${o.f?'':'<div class="head"></div>'}</div>`;
+const top=(b,s,v)=>`<div class="row sp" style="align-items:flex-start">${cas(b,s,v)}<button class="bk" style="text-align:center">${cv('back',20,24)}Hold for<br>your role</button></div>`;
+const man=(n,z,o={})=>`<button class="${o.on?'on':o.now?'now':''}" ${o.d?'disabled':''} ${o.p?`data-n="${n}" aria-pressed="${!!o.on}"`:''}>${body(n,z,{g:o.g})}<span>${n}${o.s?`<small>${o.s}</small>`:''}</span></button>`;
+const vote=(l,z)=>l.map(n=>man(n,z,{p:1,on:n===sel,d:n==='Dev',s:n==='Dev'?'You':n==='Ben'?'Guesser':'&nbsp;'})).join('');
+const S=(n,d,h,c='',raw)=>`<figure><figcaption><b>${n}</b>${d}</figcaption><div class="s ${c}"><div class="c">${h}</div></div></figure>`;
+const vu=(s,v)=>`<div><div class="row sp"><span class="h">Your turn</span><span>${s} seconds</span></div><div class="vu" style="--v:${v}%;margin-top:6px"></div></div>`;
+const form=`<label><span>Your name</span><input value="Dev" maxlength="20" autocomplete="off"></label>${btn('Create a room','rd',dot)}<div class="row" style="align-items:end"><label class="g1"><span>Or join with a code</span><input placeholder="ABCDE" maxlength="5" autocomplete="off"></label>${btn('Join')}</div>`;
+const again=`<div class="row">${btn('Lobby')}${btn('Play again','rd g1')}</div>`;
+const RC=[['ball','Insider','You know the word. Help them find it without being noticed.'],['bubble','Master','You choose the word, and answer every question.'],['lens','Commoner','Find the word. Then find who already knew it.'],['follow','Follower','You know who the Insider is. Keep them hidden.']];
+const card=([i,n,d],w=250)=>`<div class="card" style="width:${w}px">${svg(art[i],w>200?i==='ball'?150:143:i==='ball'?75:78)}${w>200?t(n,50)+`<p>${d}</p>`:`<div class="h" style="margin-top:10px">${n}</div>`}</div>`;
+const cols={w:['White',W],k:['Black',K],r:['Red',R],'.':['Erase','#0000']};let ink='w',mir=true,gd=true,hist=[],kx=7,ky=7,kb=false,last=null;
+const tools=()=>`<div class="tl">${Object.entries(cols).map(([k,[n,c]])=>`<button data-c="${k}" aria-pressed="${k===ink}"><i class="sw" style="background:${c}"></i>${n}</button>`).join('')}</div><div class="tl">${[['mir','Mirror',mir],['gd','Guide',gd],['fill','Fill'],['undo','Undo'],['clear','Clear']].map(([k,n,p])=>`<button data-a="${k}" ${p===undefined?'':`aria-pressed="${p}"`} ${k==='undo'&&!hist.length?'disabled':''}>${n}</button>`).join('')}</div>`;
+const see=z=>`<div class="see">${who('Dev',32)}${who('Dev',z*1.6)}<div class="inv">${who('Dev',z*1.6)}</div></div>`;
+const drawdesk=()=>`<div class="scroll"><div class="s desk dr"><div class="g"><canvas class="pad" width="512" height="512" tabindex="0" role="img" aria-label="Drawing square. Use the arrow keys to move and Space to paint."></canvas><main style="justify-content:space-between"><div>${t('DRAW<br>YOURSELF',92)}<p style="margin-top:16px">The grey figure is only a guide. Draw over it, ignore it, or press Fill to turn it white and add a face.</p></div><div class="st">${tools()}</div><div><p class="dim" style="margin-bottom:10px">In the list, in the line-up, and when picked</p>${see(60)}</div><div class="row">${btn('Skip')}${btn('I’m ready','rd g1',dot)}</div></main></div></div></div>`;
+const screens=()=>[
+S('Home','The tape is watching you. This could also be the logo.',`<div style="padding:22px 0 8px"><div class="wide">${cas('REC','',.62,{e:1})}</div></div><div>${t('ON TAPE',98)}<p style="margin-top:10px">One of you already knows the word.</p></div><div class="st mid">${form}</div>`),
+S('Draw yourself','After your name, before the lobby. Try it here.',`${t('DRAW YOURSELF',54)}<canvas class="pad" width="512" height="512" tabindex="0" role="img" aria-label="Drawing square. Use the arrow keys to move and Space to paint."></canvas>${tools()}<div class="row sp"><span class="dim">Others will see</span>${see(40)}</div><div class="row" style="margin-top:auto">${btn('Skip')}${btn('I’m ready','rd g1',dot)}</div>`),
+S('Lobby','Drawings appear as people finish. Esme is still drawing. If you skip, you get the plain figure with your initial, like Dev here.',`<div class="row sp" style="align-items:flex-start">${cas('KRT7P','Room',1)}${btn('Copy<br>link','','','style="height:110px;padding-inline:10px;white-space:normal"')}</div><div class="row sp"><span class="h">Players</span><span>5 of 8</span></div><div class="grow st mid" style="align-content:space-evenly">${[0,4].map(s=>`<div class="lu">${[0,1,2,3].map(k=>{const n=N[s+k];return s+k<5?man(n,64,{g:n==='Esme',s:n==='Ava'?'Host':n==='Dev'?'You':n==='Esme'?'Drawing':'&nbsp;'}):`<button disabled><i class="free"></i><span>Free<small>&nbsp;</small></span></button>`}).join('')}</div>`).join('')}</div><div class="row sp"><span>Minutes of tape</span><span class="row" style="gap:2px">${[3,5,8].map(m=>btn(m,m===5?'wh in':'','',`aria-pressed="${m===5}"`)).join('')}</span></div>${btn('Start the game','rd',dot)}`),
+S('Your role','Shown only while you hold. Every role’s card is black, so a glance gives nothing away.',`<div class="row sp"><span>Ava is the Master</span><span class="h">0:14</span></div><div class="mid">${card(RC[0])}</div>${btn('Hold to look','wh in')}`),
+S('The Master picks','Three tapes on a shelf. The chosen one slides out.',`<div class="row sp"><span>You are the Master</span><span class="h">0:11</span></div><div class="mid">${t('PICK<br>A WORD',76)}<div style="margin-top:30px">${[['Volcano','a place'],['Umbrella','a thing'],['Birthday','an event']].map(([w,k],i)=>`<button class="spine" aria-pressed="${!i}"><i>${i+1}</i><b>${w}</b><span>${k}</span></button>`).join('')}</div></div>${btn('Use “Volcano”','rd')}`),
+S('Your turn to ask','Your question lands on the red line next.',`${top('3:12','Ask',.64)}${rib(log.slice(0,6))}<div class="st">${vu(18,72)}<input aria-label="Ask a yes or no question" value="Is it the sun?" maxlength="140" autocomplete="off">${btn('Ask it','rd',dot)}</div>`),
+S('Somebody else’s turn','The Insider’s screen looks the same as everyone’s.',`${top('2:38','Ask',.53)}${rib(log.slice(0,7))}<div class="row" style="align-items:end;gap:16px">${body('Esme',96)}<div style="padding-bottom:10px"><p class="dim">Esme is asking</p><p style="font-size:calc(32px*var(--b));line-height:1">Can you stand on it?</p></div></div>`),
+S('The Master answers','Each answer has its own symbol.',`<div class="row sp" style="align-items:flex-start">${cas('2:36','Ask',.52)}</div><div><p class="dim" style="margin-bottom:6px">Your word. Keep it to yourself.</p><span class="dymo">VOLCANO</span></div><div class="row mid" style="align-items:end;gap:16px">${body('Esme',112)}<div style="padding-bottom:10px"><p class="dim">Esme asks</p><p style="font-size:calc(38px*var(--b));line-height:1">Can you stand on it?</p></div></div><div style="display:grid;grid-template-columns:repeat(3,1fr)">${btn('Yes','wh',pic('Yes'),'style="min-height:84px;padding-inline:4px"')}${btn('No','',pic('No'),'style="min-height:84px;padding-inline:4px"')}${btn('Unsure','',pic('Unsure'),'style="min-height:84px;padding-inline:2px;gap:5px;font-size:calc(27px*var(--q))"')}</div>${btn('That’s the word','rd',pic('Got'))}`),
+S('The word is found','The guess is the loud red part of the recording.',`<div class="mid st" style="gap:26px">${cv('big',65,40,{},'bleed','margin-top:0')}<p style="font-size:calc(30px*var(--b))">The word was</p>${t('VOLCANO',100)}<div class="row" style="align-items:center;gap:18px">${who('Ben',80)}<p style="font-size:calc(28px*var(--b))">Ben got it with<br>2:04 of tape left</p></div></div><p style="font-size:calc(28px*var(--b))">But one of you knew it all along.</p>`),
+S('The vote','Tap a player to light up what they asked. Try it here.',`<div class="row sp" style="align-items:flex-start">${cas('0:41','Vote',.68)}<p class="dim" style="text-align:right">3 of 5 have voted</p></div>${rib(log,{f:sel})}${t('WHO KNEW?',60)}<div class="lu">${vote(['Ben','Cleo','Dev','Esme'],64)}</div>${btn('Vote for '+sel,'rd')}`),
+S('The vote with eight players','The busiest it can get.',`<div class="row sp" style="align-items:flex-start">${cas('0:41','Vote',.68)}<p class="dim" style="text-align:right">6 of 8 have voted</p></div>${rib(log,{f:sel})}<div><div class="lu">${vote(['Ben','Cleo','Dev','Esme'],64)}</div><div class="lu" style="--n:3">${vote(['Finn','Gia','Hugo'],64)}</div></div>${btn('Vote for '+sel,'rd')}`),
+S('The vote is tied','Two suspects left. Ben chooses, and nobody is told the reason.',`${t('IT’S A TIE',66)}<p>You decide who goes.</p><div class="lu" style="--n:2">${['Cleo','Esme'].map(n=>man(n,128,{on:n==='Cleo',s:'2 votes'})).join('')}</div><div style="height:12px"></div>${rib(log.filter(l=>/Cleo|Esme/.test(l[0])),{f:'Cleo'})}${btn('Choose Cleo','rd')}`),
+S('The Insider is caught','A booking photo. The only time the whole screen turns red.',`${t('CAUGHT',116)}<p style="font-size:calc(28px*var(--b))">The citizens win.</p><div class="mug" style="--ln:#a51c0e">${body('Cleo',256)}<div class="pla"><div class="h" style="font-size:calc(54px*var(--q))">Cleo</div>The Insider</div></div><div class="four">${[['Ava','Master'],['Ben','Commoner'],['Dev','Commoner'],['Esme','Follower']].map(([n,r])=>`<div>${who(n,48)}<b style="font-weight:400">${n}</b><span style="font-size:calc(19px*var(--b))">${r}</span></div>`).join('')}</div><div class="row">${btn('Lobby')}${btn('Play again','wh g1')}</div>`,'red'),
+S('The Insider escapes','The same photo, but there’s nobody in it.',`${t('GOT AWAY',86)}<p style="font-size:calc(26px*var(--b))">You voted out Ben. The Insider’s team wins.</p><div class="mug">${body('Cleo',256,{o:1})}<div class="pla"><span>It was</span><div class="h" style="font-size:calc(54px*var(--q))">Cleo</div></div></div><div class="four">${[['Ava','Master'],['Ben','Commoner'],['Dev','Commoner'],['Esme','Follower']].map(([n,r])=>`<div>${who(n,48)}<b style="font-weight:400">${n}</b><span style="font-size:calc(19px*var(--b))">${r}</span></div>`).join('')}</div>${again}`),
+S('Nobody finds the word','Time is tape, so running out of time means running out of tape.',`<div class="mid"><div style="display:grid;justify-items:center">${cas('0:00','Out',0)}${cv('mess',62,34,{},'','width:310px')}</div>${t('OUT OF<br>TAPE',104)}<p style="margin-top:18px">The word was “volcano”. Everybody loses. Cleo was the Insider, and didn’t help enough.</p></div>${again}`),
+S('Connection lost','Static, like a tape with no picture.',`${cv('noise',65,54,{},'bleed')}<div class="mid st" style="gap:18px">${t('NO<br>SIGNAL',104)}<p style="font-size:calc(28px*var(--b))">Reconnecting. Your seat is safe for another 16 seconds.</p><div class="vu" style="--v:80%"></div></div>`)].join('');
+const dk=(h,a,v,l,o,m)=>`<h3 class="h" style="margin:24px 0 12px">${h}</h3><div class="scroll"><div class="s desk"><div class="g"><div>${cas(a[0],a[1],v)}${rib(l,o)}</div><main>${m}</main></div></div></div>`;
+const hd=(x,z)=>`<div class="row sp" style="align-items:flex-start"><div>${t(x,z)}</div><div class="row">${who('Ava',80)}<div><span class="dim">The Master</span><div class="h">Ava</div></div><button class="bk row" style="gap:12px;margin-left:20px;text-align:left;font-size:calc(24px*var(--b))">${cv('back',20,24,{},'','width:69px;margin:0')}Hold for<br>your role</button></div></div>`;
+const desks=()=>`<h3 class="h" style="margin:24px 0 12px">Title screen</h3><div class="scroll"><div class="s desk ti"><div class="g"><div>${cas('REC','',.62,{e:1})}</div><div>${`<div>${t('ON TAPE',116)}<p style="margin-top:12px">One of you already knows the word.</p></div>`}<div class="st">${form}</div></div></div></div></div>`+dk('Asking a question',['3:12','Ask'],.64,log.slice(0,6),{},`${hd('ON TAPE',88)}<div class="lu">${['Ben','Cleo','Dev','Esme'].map(n=>man(n,176,{now:n==='Dev',s:n==='Dev'?'Your turn':n==='Esme'?'Next':'&nbsp;'})).join('')}</div><div class="st">${vu(18,72)}<div class="row"><input aria-label="Ask a yes or no question" value="Is it the sun?" maxlength="140" autocomplete="off" style="height:60px;font-size:calc(32px*var(--b))">${btn('Ask it','rd',dot,'style="min-width:170px"')}</div></div>`)
++dk('Voting',['0:41','Vote'],.68,log,{f:sel},`${hd('WHO KNEW?',88)}<div class="lu">${vote(['Ben','Cleo','Dev','Esme'],176)}</div><div class="row"><span class="g1">3 of 5 have voted</span>${btn('Vote for '+sel,'rd','','style="min-width:320px"')}</div>`);
+const parts=()=>[`<h3>Role cards</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px 12px">${RC.map(r=>card(r,160)).join('')}</div>`,
+`<h3>Players, up to eight</h3><div class="four">${N.map(n=>`<div>${body(n,64)}${n}</div>`).join('')}</div>`,
+`<h3>The clock</h3><div class="st" style="gap:18px">${cas('5:00','Ask',1)}${cas('2:30','Ask',.5)}${cas('0:20','Vote',.08)}</div>`,
+`<h3>Keys</h3><div class="st" style="margin-bottom:28px">${btn('Main action','rd',dot)}${btn('Chosen','wh')}${btn('Other action')}${btn('Pressed in','in')}${btn('Not available','','','disabled')}</div><h3>Answers</h3><div class="wrap">${['Yes','No','Unsure','Got'].map(ans).join('')}</div>`].map(h=>`<div>${h}</div>`).join('');
+const fonts={mix:['Pixel titles, plain text','Jersey 20',400,1.05,.78,'none','IBM Plex Mono',500,.7]};let ft='mix';
+const F_='button,input,canvas[tabindex],[tabindex="0"]';
+const show=()=>{const f=fonts[ft],r=document.documentElement.style;['--h','--hw','--z','--lh','--mask','--f','--bw','--b'].forEach((k,i)=>r.setProperty(k,i===0||i===5?`"${f[i+1]}",monospace`:f[i+1]));r.setProperty('--q',f[3]/1.16);
+const at=[...document.querySelectorAll(F_)].indexOf(document.activeElement);
+for(const[i,h]of[['hero',cas('REC','',.62,{e:1})],['drawdesk',drawdesk()],['desks',desks()],['phones',screens()],['parts',parts()]]){const e=$('#'+i);const sc=[...e.querySelectorAll('.scroll')].map(x=>x.scrollLeft);e.innerHTML=h;e.querySelectorAll('.scroll').forEach((x,k)=>x.scrollLeft=sc[k]||0);paint(e)}
+draw();if(at>=0)document.querySelectorAll(F_)[at]?.focus({preventScroll:true})};
+/* try the tape */
+const D=$('#demo'),sk=$('#seek'),pb=$('#play');let run=0;
+D.innerHTML=cas('5:00','Ask',1);$('#old').innerHTML=`<p>Last draft, to compare</p>${cas('3:12','Ask',.64,{t:'old'})}`;paint($('#old'));
+const set=u=>{const l=300-Math.round(u);D.querySelector('b').textContent=`${l/60|0}:${String(l%60).padStart(2,'0')}`;D.querySelector('canvas').dataset.v=1-u/300;paint(D)};
+const stop=()=>{cancelAnimationFrame(run);run=0;pb.textContent='Play'};
+sk.oninput=()=>{stop();set(+sk.value)};
+pb.onclick=()=>{if(run)return stop();const from=+sk.value>=300?0:+sk.value,t0=performance.now();let f=-1;pb.textContent='Pause';
+const go=t=>{const k=Math.max(0,Math.floor((t-t0)/50)),u=Math.min(300,from+k*1.25);if(k!==f){f=k;sk.value=u;set(u)}if(u<300)run=requestAnimationFrame(go);else stop()};run=requestAnimationFrame(go)};
+set(0);
+/* drawing yourself: every .pad shows the same drawing */
+const save=()=>{try{localStorage.setItem('me',me.join('/'))}catch{}};
+const ok=a=>a.length===16&&a.every(r=>/^[wkr.]{16}$/.test(r));
+function draw(){document.querySelectorAll('.pad').forEach(pad=>{const c=pad.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,512,512);for(let y=0;y<16;y++)for(let x=0;x<16;x++){const k=me[y][x],g=gd&&guide[y][x]==='w';c.fillStyle=k==='.'?(g?'#55555a':(x+y)%2?'#1a1a1d':'#202024'):cols[k][1];c.fillRect(x*32,y*32,31,31);if(k==='k'){c.strokeStyle='#8a8a8d';c.lineWidth=1;c.strokeRect(x*32+10.5,y*32+10.5,10,10)}}if(kb){c.strokeStyle='#6aa8ff';c.lineWidth=4;c.strokeRect(kx*32+2,ky*32+2,27,27)}})}
+const put=(x,y)=>{if(x<0||y<0||x>15||y>15)return;const r=[...me[y]];r[x]=ink;if(mir)r[15-x]=ink;me[y]=r.join('')},keep=()=>hist.push([...me]),done=()=>{save();show()};
+const at=(e,c)=>{const r=c.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*16),Math.floor((e.clientY-r.top)/r.height*16)]};
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.pad');if(!c)return;kb=false;keep();c.setPointerCapture(e.pointerId);last=at(e,c);put(...last);draw()});
+document.addEventListener('pointermove',e=>{if(!last)return;const n=at(e,e.target.closest('.pad')??document.querySelector('.pad')),k=Math.max(A(n[0]-last[0]),A(n[1]-last[1]),1);for(let i=1;i<=k;i++)put(Math.round(last[0]+(n[0]-last[0])*i/k),Math.round(last[1]+(n[1]-last[1])*i/k));last=n;draw()});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(last){last=null;done()}});
+document.addEventListener('keydown',e=>{if(!e.target.matches('.pad'))return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m&&e.key!==' ')return;e.preventDefault();kb=true;if(m){kx=Math.min(15,Math.max(0,kx+m[0]));ky=Math.min(15,Math.max(0,ky+m[1]));draw()}else{keep();put(kx,ky);done()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const{n,c,a}=b.dataset;if(n)sel=n;else if(c)ink=c;else if(a==='mir')mir=!mir;else if(a==='gd')gd=!gd;else if(a==='undo'){me=hist.pop()??me;save()}else if(a){keep();me=a==='clear'?[...blank]:me.map((r,y)=>[...r].map((k,x)=>k==='.'?guide[y][x]:k).join(''));save()}else return;show()});
+try{const m=localStorage.getItem('me')?.split('/');if(m&&ok(m))me=m}catch{}
+show();document.fonts.ready.then(()=>['#desks','#phones'].forEach(s=>paint($(s))));
+}</script></body></html>
